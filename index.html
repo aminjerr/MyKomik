@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MyKomik</title>
+<meta name="description" content="Pembaca komik, manhwa dan webtoon. Import CBZ untuk baca luar talian, atau teroka MangaDex dalam talian.">
+<meta name="theme-color" content="#050b1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyKomik">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#050b1a;--bg2:#081226;--surface:#0d1830;--surface2:#14213d;--line:rgba(125,170,255,.18);
+  --ink:#f4f7ff;--muted:#9fb0cf;--blue:#2f7bff;--cyan:#22d3ee;--danger:#fb7185;--ok:#34d399;
+  --glass:rgba(5,11,26,.86);--shadow:0 18px 45px rgba(0,0,0,.35);--radius:22px;
+}
+body.light{
+  --bg:#eef3fb;--bg2:#e2ebf8;--surface:#ffffff;--surface2:#e8eff9;--line:rgba(30,64,175,.16);
+  --ink:#0b1730;--muted:#5b6b88;--glass:rgba(238,243,251,.88);--shadow:0 18px 45px rgba(30,64,175,.14);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,rgba(34,211,238,.16),transparent 60%),radial-gradient(800px 500px at -10% 0,rgba(47,123,255,.20),transparent 55%),var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--cyan)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:var(--glass);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#10254f,#050b1a);border:1px solid rgba(125,170,255,.35);display:flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto}
+.logo i{display:block;width:6px;border-radius:3px;background:var(--blue)}
+.logo i:nth-child(1){height:24px}.logo i:nth-child(2){height:24px;background:var(--cyan);transform:translateY(3px)}.logo i:nth-child(3){height:24px}
+.brand{font-size:24px;font-weight:900;letter-spacing:-.03em}.brand span{color:var(--cyan)}
+.topbar .spacer{flex:1}
+main{width:min(1180px,100%);margin:0 auto;padding:22px 16px 112px}
+.view{display:none}.view.active{display:block;animation:up .25s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:6px 0 18px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.04em;margin:0}
+.sub{color:var(--muted);margin:8px 0 0;line-height:1.5}
+.btn{border:0;border-radius:16px;min-height:48px;padding:0 18px;font-weight:800;background:var(--surface2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.primary{background:var(--blue);color:#fff;box-shadow:0 10px 28px rgba(47,123,255,.35)}
+.btn.danger{background:rgba(251,113,133,.14);color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 15px;min-height:52px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px}
+.search input::placeholder{color:var(--muted)}
+select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 14px;min-height:52px;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;min-height:42px;padding:0 16px;font-weight:800}
+.chip.active{background:var(--blue);border-color:transparent;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);text-align:left;color:var(--ink);padding:0;width:100%}
+.card .cover{aspect-ratio:3/4;background:linear-gradient(150deg,var(--surface2),var(--bg2));display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:900;font-size:30px;overflow:hidden}
+.card .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card .meta{padding:11px 12px 13px}
+.card .title{font-weight:850;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.card .small{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.progress{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px}
+.card-wrap{position:relative}
+.delete-comic{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(5,11,26,.72);color:#fff;font-weight:900;backdrop-filter:blur(8px)}
+.empty,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.empty{text-align:center;padding:42px 22px}.empty .big{font-size:42px}.empty h2{margin:12px 0 8px}.empty p{color:var(--muted);line-height:1.6;max-width:560px;margin:0 auto 18px}
+.formats{display:grid;gap:10px;text-align:left;max-width:620px;margin:20px auto 0}
+.formats div{background:var(--surface2);border-radius:16px;padding:13px 15px;line-height:1.5;color:var(--muted)}.formats b{color:var(--ink)}
+.continue{margin:0 0 18px;background:linear-gradient(135deg,rgba(47,123,255,.28),rgba(34,211,238,.12));border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:16px}
+.continue img{width:58px;height:78px;object-fit:cover;border-radius:12px;background:var(--surface2)}
+.continue .grow{flex:1;min-width:0}.continue h2{margin:0 0 5px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.continue p{margin:0;color:var(--muted)}
+.status{color:var(--muted);line-height:1.6;margin:12px 0}.status.error{color:var(--danger)}.status.ok{color:var(--ok)}
+.skeleton{aspect-ratio:3/4;border-radius:20px;background:linear-gradient(100deg,var(--surface) 40%,var(--surface2) 50%,var(--surface) 60%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.load-wrap{text-align:center;margin:24px 0}
+.detail-hero{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start;margin-top:16px}
+.detail-hero img{width:150px;aspect-ratio:3/4;object-fit:cover;border-radius:20px;background:var(--surface2);box-shadow:var(--shadow)}
+.detail-hero h1{font-size:clamp(28px,5vw,42px)}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.tag{background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:750}
+.desc{color:var(--muted);line-height:1.7;white-space:pre-wrap}
+@media(max-width:560px){.detail-hero{grid-template-columns:112px 1fr;gap:15px}.detail-hero img{width:112px}}
+.chapter-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 12px}.chapter-head h2{margin:0}
+.chapter-list{display:grid;gap:9px}
+.chapter{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:17px;padding:14px 16px;display:flex;gap:13px;align-items:center}
+.chapter .num{font-weight:900;color:var(--cyan);min-width:58px}.chapter .grow{flex:1;min-width:0}.chapter .name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chapter .small{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.4}
+.badge{background:rgba(34,211,238,.14);color:var(--cyan);border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:900;flex:0 0 auto}
+.settings-grid{display:grid;gap:16px}@media(min-width:900px){.settings-grid{grid-template-columns:1fr 1fr}}
+.panel h2{margin:0 0 6px;font-size:20px}.panel .hint{color:var(--muted);line-height:1.6;margin:0 0 16px}
+.field-label{display:block;font-weight:850;margin:16px 0 8px}
+.text-input{width:100%;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:0 15px;outline:0;font-size:15px}
+.segmented{display:flex;gap:6px;background:var(--surface2);border-radius:17px;padding:5px;flex-wrap:wrap}
+.segmented button{flex:1;min-height:44px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-weight:850;padding:0 12px}
+.segmented button.active{background:var(--blue);color:#fff}
+.mode-list{display:grid;gap:9px}.mode-btn{text-align:left;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:17px;padding:14px 16px}.mode-btn.active{border-color:var(--cyan);background:var(--surface2)}.mode-btn b{display:block}.mode-btn span{color:var(--muted);font-size:13px;line-height:1.45}
+input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
+.btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:12px}
+.toggle{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:17px;padding:15px 16px;margin-top:16px}.toggle .grow{flex:1}.toggle span{color:var(--muted);font-size:13px;line-height:1.45}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:7px;backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.bottom-nav button{border:0;background:transparent;color:var(--muted);border-radius:18px;min-height:58px;font-weight:850;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+.bottom-nav button.active{background:rgba(47,123,255,.18);color:var(--cyan)}
+.bottom-nav .ico{font-size:21px;line-height:1}
+.reader{position:fixed;inset:0;z-index:100;background:#000;color:#fff;display:none}
+.reader.open{display:block}
+.reader-top,.reader-bottom{position:absolute;left:0;right:0;z-index:5;background:linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.55));backdrop-filter:blur(14px);transition:opacity .2s,transform .2s}
+.reader-top{top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:12px}
+.reader-bottom{bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.92))}
+.reader.controls-hidden .reader-top{opacity:0;transform:translateY(-110%);pointer-events:none}
+.reader.controls-hidden .reader-bottom{opacity:0;transform:translateY(110%);pointer-events:none}
+.icon-btn{width:46px;height:46px;flex:0 0 auto;border-radius:15px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:#fff;font-size:20px;font-weight:900}
+.reader-title{flex:1;min-width:0}.reader-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.reader-title span{color:#b9c6dd;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;margin-top:2px}
+.page-label{font-weight:900;color:#cfe7ff;flex:0 0 auto}
+.reader-pages{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#000}
+.reader-pages.vertical{display:flex;flex-direction:column;align-items:center}
+.reader-pages.vertical img{width:min(100%,920px);height:auto;display:block;background:#111}
+.reader-pages.paged{display:flex;align-items:center;justify-content:center;overflow:hidden;padding:76px 8px 104px}
+.reader-pages.paged .spread{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:100%}
+.reader-pages.paged img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.reader-pages.paged.double img{max-width:calc(50% - 2px)}
+.reader-controls{display:flex;align-items:center;gap:8px}
+.reader-controls input[type=range]{flex:1;min-width:50px}
+.reader-controls .btn{background:rgba(255,255,255,.10);color:#fff;min-height:44px;border-radius:14px;padding:0 13px}
+.reader-controls .btn:disabled{opacity:.3}
+@media(max-width:560px){.reader-controls .hide-small{display:none}.btn-row{grid-template-columns:1fr 1fr 1fr}.toolbar{grid-template-columns:1fr}.toolbar select{width:100%}}
+.toast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:200;background:#10254f;color:#fff;border:1px solid rgba(125,170,255,.4);border-radius:16px;padding:13px 17px;font-weight:800;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.drop-active{outline:3px dashed var(--cyan);outline-offset:-10px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="brand">My<span>Komik</span></div>
+  <div class="spacer"></div>
+  <button class="btn primary hidden" id="installBtn" type="button">Pasang App</button>
+</header>
+
+<main id="main">
+  <section class="view active" id="view-library">
+    <div class="page-head">
+      <div>
+        <h1>Pustaka</h1>
+        <p class="sub">Komik import disimpan pada peranti ini dan boleh dibaca luar talian.</p>
+      </div>
+      <button class="btn primary" id="importBtn" type="button">＋ Import</button>
+    </div>
+
+    <div class="continue hidden" id="continueBox"></div>
+
+    <div class="toolbar">
+      <label class="search">⌕ <input id="librarySearch" type="search" placeholder="Cari tajuk…" autocomplete="off"></label>
+      <select id="librarySort" aria-label="Susun pustaka">
+        <option value="recentRead">Baru dibaca</option>
+        <option value="recentAdded">Baru ditambah</option>
+        <option value="title">Tajuk A–Z</option>
+      </select>
+    </div>
+
+    <div class="chips" id="libraryFilters">
+      <button class="chip active" data-filter="all" type="button">Semua</button>
+      <button class="chip" data-filter="unread" type="button">Belum baca</button>
+      <button class="chip" data-filter="reading" type="button">Sedang baca</button>
+      <button class="chip" data-filter="finished" type="button">Selesai</button>
+    </div>
+
+    <p class="status hidden" id="importStatus" role="status"></p>
+    <div class="grid" id="libraryGrid"></div>
+
+    <div class="empty hidden" id="libraryEmpty">
+      <div class="big">▦</div>
+      <h2>Pustaka anda kosong</h2>
+      <p>Import fail CBZ, ZIP, EPUB bergambar atau beberapa imej. Fail tidak dimuat naik ke mana mana pelayan.</p>
+      <button class="btn primary" id="importBtnEmpty" type="button">Import komik</button>
+      <div class="formats">
+        <div><b>CBZ / ZIP</b> — format utama, halaman JPG, PNG, WebP, GIF, AVIF atau BMP.</div>
+        <div><b>EPUB bergambar</b> — halaman diekstrak mengikut urutan bacaan.</div>
+        <div><b>Beberapa imej</b> — digabungkan menjadi satu komik.</div>
+        <div><b>CBR / RAR / PDF</b> — belum disokong, tukar kepada CBZ dahulu.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-explore">
+    <div class="page-head">
+      <div>
+        <h1>Teroka</h1>
+        <p class="sub">Data dan bab daripada <a href="https://mangadex.org" target="_blank" rel="noopener">MangaDex</a> · Asas API: <span id="apiBaseLabel"></span></p>
+      </div>
+    </div>
+
+    <form class="toolbar" id="exploreSearchForm">
+      <label class="search">⌕ <input id="exploreSearch" type="search" placeholder="Cari tajuk di MangaDex…" autocomplete="off"></label>
+      <button class="btn primary" type="submit">Cari</button>
+    </form>
+
+    <div class="chips" id="exploreSort">
+      <button class="chip active" data-sort="popular" type="button">Popular</button>
+      <button class="chip" data-sort="latest" type="button">Terkini</button>
+    </div>
+    <div class="chips" id="exploreTypes">
+      <button class="chip active" data-type="manhwa" type="button">Manhwa</button>
+      <button class="chip" data-type="manga" type="button">Manga</button>
+      <button class="chip" data-type="manhua" type="button">Manhua</button>
+      <button class="chip" data-type="all" type="button">Semua</button>
+    </div>
+    <div class="chips" id="exploreLangs">
+      <button class="chip active" data-lang="en" type="button">Bab EN</button>
+      <button class="chip" data-lang="id" type="button">Bab ID</button>
+      <button class="chip" data-lang="ms" type="button">Bab MS</button>
+    </div>
+
+    <p class="status" id="exploreStatus" role="status"></p>
+    <div class="grid" id="exploreGrid"></div>
+    <div class="load-wrap"><button class="btn hidden" id="exploreMore" type="button">Muat lagi</button></div>
+  </section>
+
+  <section class="view" id="view-detail">
+    <button class="btn" id="detailBack" type="button">← Kembali ke Teroka</button>
+    <div id="detailContent"></div>
+    <div class="chapter-head">
+      <h2>Senarai bab</h2>
+      <button class="btn" id="chapterSortBtn" type="button">Bab terbaru dahulu</button>
+    </div>
+    <p class="status" id="chapterStatus" role="status"></p>
+    <div class="chapter-list" id="chapterList"></div>
+    <div class="load-wrap"><button class="btn hidden" id="chapterMore" type="button">Muat lagi bab</button></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="page-head">
+      <div>
+        <h1>Tetapan</h1>
+        <p class="sub">Tetapan disimpan dalam browser peranti ini.</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="panel">
+        <h2>Penampilan</h2>
+        <p class="hint">Tema gelap sesuai untuk baca manhwa waktu malam.</p>
+        <span class="field-label">Tema</span>
+        <div class="segmented" id="themeSeg">
+          <button data-theme="dark" type="button">Gelap</button>
+          <button data-theme="light" type="button">Cerah</button>
+        </div>
+
+        <span class="field-label">Mod bacaan lalai</span>
+        <div class="mode-list" id="modeList">
+          <button class="mode-btn" data-mode="vertical" type="button"><b>Skrol menegak</b><span>Manhwa dan webtoon, skrol berterusan lebar penuh.</span></button>
+          <button class="mode-btn" data-mode="single" type="button"><b>Satu halaman</b><span>Ketik tepi atau leret untuk beralih halaman.</span></button>
+          <button class="mode-btn" data-mode="double" type="button"><b>Dua halaman</b><span>Dua halaman bersebelahan, skrin potret sempit kembali kepada satu halaman.</span></button>
+        </div>
+
+        <span class="field-label">Arah bacaan</span>
+        <div class="segmented" id="dirSeg">
+          <button data-dir="ltr" type="button">LTR · Kiri ke kanan</button>
+          <button data-dir="rtl" type="button">RTL · Kanan ke kiri</button>
+        </div>
+
+        <label class="field-label" for="gapRange">Jurang antara halaman: <span id="gapLabel"></span></label>
+        <input id="gapRange" type="range" min="0" max="24" step="4">
+        <label class="field-label" for="brightnessRange">Kecerahan pembaca: <span id="brightnessLabel"></span></label>
+        <input id="brightnessRange" type="range" min="30" max="100" step="5">
+      </div>
+
+      <div class="panel">
+        <h2>Sumber Online</h2>
+        <p class="hint">Teroka guna proksi Cloudflare Worker MyKomik supaya sambungan MangaDex tidak disekat CORS. URL proksi kau sudah diisi siap siap.</p>
+        <label class="field-label" for="proxyInput">URL proksi MangaDex</label>
+        <input class="text-input" id="proxyInput" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://mykomik-proxy.nama.workers.dev">
+        <div class="btn-row">
+          <button class="btn primary" id="proxySave" type="button">Simpan</button>
+          <button class="btn" id="proxyTest" type="button">Uji Sambungan</button>
+          <button class="btn danger" id="proxyDelete" type="button">Padam</button>
+        </div>
+        <p class="status" id="proxyStatus" role="status"></p>
+
+        <span class="field-label">Bahasa bab pilihan</span>
+        <div class="segmented" id="settingsLangSeg">
+          <button data-lang="en" type="button">EN</button>
+          <button data-lang="id" type="button">ID</button>
+          <button data-lang="ms" type="button">MS</button>
+        </div>
+
+        <button class="toggle" id="dataSaverToggle" type="button" aria-pressed="true">
+          <span style="font-size:24px">⚡</span>
+          <span class="grow"><b id="dataSaverTitle"></b><br><span>Imej halaman lebih kecil untuk jimat data mudah alih. Matikan untuk kualiti penuh.</span></span>
+        </button>
+      </div>
+
+      <div class="panel">
+        <h2>Storan</h2>
+        <p class="hint" id="storageInfo">Menyemak storan browser…</p>
+        <button class="btn danger" id="clearLibrary" type="button">Padam seluruh pustaka</button>
+        <p class="hint" style="margin-top:14px">Memadam semua komik import, kemajuan bacaan dan penanda pada peranti ini. Tindakan ini tidak boleh dibatalkan.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Cara Pasang</h2>
+        <p class="hint"><b>Android Chrome:</b> buka menu ⋮, pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.</p>
+        <p class="hint"><b>iPhone Safari:</b> ketik butang Kongsi, pilih “Tambah ke Skrin Utama”.</p>
+        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.1.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="MyKomik">
+  <button class="active" data-view="library" type="button"><span class="ico">▦</span>Pustaka</button>
+  <button data-view="explore" type="button"><span class="ico">◎</span>Teroka</button>
+  <button data-view="settings" type="button"><span class="ico">⚙</span>Tetapan</button>
+</nav>
+
+<div class="reader" id="reader" aria-label="Pembaca komik">
+  <div class="reader-top">
+    <button class="icon-btn" id="readerBack" type="button" aria-label="Kembali">←</button>
+    <div class="reader-title"><b id="readerTitle"></b><span id="readerSubtitle"></span></div>
+    <div class="page-label" id="readerPageLabel"></div>
+  </div>
+  <div class="reader-pages vertical" id="readerPages"></div>
+  <div class="reader-bottom">
+    <div class="reader-controls">
+      <button class="btn hide-small" id="prevChapterBtn" type="button">Bab ←</button>
+      <button class="btn" id="prevPageBtn" type="button" aria-label="Halaman sebelum">‹</button>
+      <input id="readerSlider" type="range" min="0" max="0" step="1" aria-label="Halaman">
+      <button class="btn" id="nextPageBtn" type="button" aria-label="Halaman seterusnya">›</button>
+      <button class="btn" id="readerModeBtn" type="button">Menegak</button>
+      <button class="btn hide-small" id="nextChapterBtn" type="button">Bab →</button>
+    </div>
+  </div>
+</div>
+
+<input class="hidden" id="fileInput" type="file" multiple accept=".cbz,.zip,.epub,image/*">
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const DEFAULT_PROXY = "https://mykomik-mangadex-proxy.mynjer.workers.dev";
+const IMAGE_EXT = ["jpg","jpeg","png","webp","gif","avif","bmp"];
+const MIME = {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",avif:"image/avif",bmp:"image/bmp"};
+
+let settings = loadSettings();
+let library = [];
+let libraryFilter = "all";
+let libraryUrls = [];
+let exploreStarted = false;
+let exploreState = {offset:0,total:0,loading:false,query:"",sort:"popular",type:"manhwa"};
+let detailState = {manga:null,chapters:[],offset:0,total:0,loading:false,sortDesc:true};
+let reader = null;
+let deferredInstall = null;
+let toastTimer = null;
+
+function loadSettings(){
+  const base = {theme:"dark",mode:"vertical",dir:"ltr",gap:0,brightness:100,exploreLang:"en",exploreType:"manhwa",proxyUrl:DEFAULT_PROXY,dataSaver:true};
+  try{ return {...base, ...(JSON.parse(localStorage.getItem("mykomik-settings-v1") || "{}"))}; }
+  catch{ return base; }
+}
+function saveSettings(){ localStorage.setItem("mykomik-settings-v1", JSON.stringify(settings)); }
+function esc(value){ return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function extOf(name){ const m = String(name).toLowerCase().match(/\.([a-z0-9]+)$/); return m ? m[1] : ""; }
+function cleanTitle(name){ return String(name).replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim() || "Tanpa tajuk"; }
+function naturalCompare(a,b){ return String(a).localeCompare(String(b), undefined, {numeric:true, sensitivity:"base"}); }
+function fmtBytes(n){
+  if(!Number.isFinite(n)) return "—";
+  const units=["B","KB","MB","GB"]; let i=0;
+  while(n>=1024 && i<units.length-1){ n/=1024; i++; }
+  return `${n>=100 || i===0 ? Math.round(n) : n.toFixed(1)} ${units[i]}`;
+}
+function fmtDate(value){
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("ms-MY",{day:"numeric",month:"short",year:"numeric"});
+}
+function toast(message){
+  const el = $("#toast"); el.textContent = message; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove("show"), 3200);
+}
+function apiBase(){ return (settings.proxyUrl || "https://api.mangadex.org").replace(/\/+$/,""); }
+
+/* ---------- IndexedDB ---------- */
+function openDb(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open("mykomik-db",1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains("comics")) db.createObjectStore("comics",{keyPath:"id"});
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbTx(mode, fn){
+  const db = await openDb();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction("comics",mode);
+    const store = tx.objectStore("comics");
+    let result;
+    try{ result = fn(store); }catch(e){ reject(e); return; }
+    tx.oncomplete = () => { db.close(); resolve(result && "result" in result ? result.result : result); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error || new Error("Transaksi storan dibatalkan")); };
+  });
+}
+const dbAll = () => dbTx("readonly", s => s.getAll());
+const dbGet = id => dbTx("readonly", s => s.get(id));
+const dbPut = record => dbTx("readwrite", s => s.put(record));
+const dbDelete = id => dbTx("readwrite", s => s.delete(id));
+const dbClear = () => dbTx("readwrite", s => s.clear());
+
+/* ---------- ZIP / CBZ / EPUB ---------- */
+async function inflateRaw(bytes){
+  if(typeof DecompressionStream === "undefined") throw new Error("Browser ini tidak sokong nyahmampat ZIP. Cuba Chrome versi terkini.");
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return await new Response(stream).arrayBuffer();
+}
+function parseZip(buffer){
+  const view = new DataView(buffer);
+  let eocd = -1;
+  const min = Math.max(0, buffer.byteLength - 65557);
+  for(let i=buffer.byteLength-22;i>=min;i--){
+    if(view.getUint32(i,true) === 0x06054b50){ eocd=i; break; }
+  }
+  if(eocd < 0) throw new Error("Fail ZIP/CBZ tidak sah atau rosak.");
+  const count = view.getUint16(eocd+10,true);
+  let offset = view.getUint32(eocd+16,true);
+  const decoder = new TextDecoder("utf-8");
+  const entries = [];
+  for(let n=0;n<count;n++){
+    if(view.getUint32(offset,true) !== 0x02014b50) break;
+    const method = view.getUint16(offset+10,true);
+    const compressedSize = view.getUint32(offset+20,true);
+    const nameLen = view.getUint16(offset+28,true);
+    const extraLen = view.getUint16(offset+30,true);
+    const commentLen = view.getUint16(offset+32,true);
+    const localOffset = view.getUint32(offset+42,true);
+    const name = decoder.decode(new Uint8Array(buffer, offset+46, nameLen)).replace(/\\/g,"/");
+    entries.push({name,method,compressedSize,localOffset});
+    offset += 46 + nameLen + extraLen + commentLen;
+  }
+  for(const entry of entries){
+    entry.arrayBuffer = async () => {
+      const lo = entry.localOffset;
+      if(view.getUint32(lo,true) !== 0x04034b50) throw new Error(`Entri rosak dalam fail: ${entry.name}`);
+      const nameLen = view.getUint16(lo+26,true);
+      const extraLen = view.getUint16(lo+28,true);
+      const start = lo + 30 + nameLen + extraLen;
+      const compressed = buffer.slice(start, start + entry.compressedSize);
+      if(entry.method === 0) return compressed;
+      if(entry.method === 8) return await inflateRaw(compressed);
+      throw new Error(`Kaedah mampatan ZIP tidak disokong untuk ${entry.name}`);
+    };
+    entry.blob = async type => new Blob([await entry.arrayBuffer()], {type:type || MIME[extOf(entry.name)] || "application/octet-stream"});
+    entry.text = async () => new TextDecoder("utf-8").decode(await entry.arrayBuffer());
+  }
+  return entries;
+}
+function isPageEntry(entry){
+  const name = entry.name;
+  if(name.endsWith("/") || name.includes("__MACOSX/")) return false;
+  const base = name.split("/").pop();
+  if(base.startsWith(".")) return false;
+  return IMAGE_EXT.includes(extOf(base));
+}
+function resolveEpubPath(baseDir, href){
+  const clean = decodeURIComponent(String(href).split("#")[0].split("?")[0]);
+  const url = new URL(clean, `https://epub.local/${baseDir ? baseDir + "/" : ""}`);
+  return url.pathname.replace(/^\//,"");
+}
+async function parseEpub(entries, fallbackTitle){
+  const byName = new Map(entries.map(e=>[e.name,e]));
+  const container = byName.get("META-INF/container.xml");
+  if(!container) throw new Error("EPUB tidak sah: META-INF/container.xml tiada.");
+  const containerDoc = new DOMParser().parseFromString(await container.text(), "application/xml");
+  const rootfile = containerDoc.querySelector("rootfile")?.getAttribute("full-path");
+  if(!rootfile || !byName.has(rootfile)) throw new Error("EPUB tidak sah: fail OPF tidak dijumpai.");
+  const opfDir = rootfile.includes("/") ? rootfile.slice(0, rootfile.lastIndexOf("/")) : "";
+  const opf = new DOMParser().parseFromString(await byName.get(rootfile).text(), "application/xml");
+  const title = opf.getElementsByTagNameNS("*","title")[0]?.textContent?.trim() || fallbackTitle;
+  const manifest = new Map();
+  for(const item of opf.getElementsByTagNameNS("*","item")){
+    manifest.set(item.getAttribute("id"), {
+      href:item.getAttribute("href") || "",
+      type:item.getAttribute("media-type") || ""
+    });
+  }
+  const pageNames = [];
+  const seen = new Set();
+  const addPage = name => { if(byName.has(name) && isPageEntry(byName.get(name)) && !seen.has(name)){ seen.add(name); pageNames.push(name); } };
+  for(const ref of opf.getElementsByTagNameNS("*","itemref")){
+    const item = manifest.get(ref.getAttribute("idref"));
+    if(!item) continue;
+    const docPath = resolveEpubPath(opfDir, item.href);
+    if(item.type.startsWith("image/")){ addPage(docPath); continue; }
+    const entry = byName.get(docPath);
+    if(!entry) continue;
+    const docDir = docPath.includes("/") ? docPath.slice(0, docPath.lastIndexOf("/")) : "";
+    const html = await entry.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const refs = [
+      ...$$("img[src]", doc).map(el=>el.getAttribute("src")),
+      ...$$("image", doc).map(el=>el.getAttribute("href") || el.getAttribute("xlink:href"))
+    ].filter(Boolean);
+    for(const refHref of refs) addPage(resolveEpubPath(docDir, refHref));
+  }
+  const names = pageNames.length ? pageNames : entries.filter(isPageEntry).sort((a,b)=>naturalCompare(a.name,b.name)).map(e=>e.name);
+  if(!names.length) throw new Error("Tiada halaman imej dijumpai dalam EPUB ini.");
+  const pages = [];
+  for(const name of names) pages.push(await byName.get(name).blob());
+  return {title, pages};
+}
+async function parseComicFile(file){
+  const buffer = await file.arrayBuffer();
+  const entries = parseZip(buffer);
+  const fallbackTitle = cleanTitle(file.name);
+  if(extOf(file.name) === "epub"){
+    const epub = await parseEpub(entries, fallbackTitle);
+    return {title:epub.title, pages:epub.pages, format:"EPUB"};
+  }
+  let title = fallbackTitle;
+  const comicInfo = entries.find(e=>e.name.split("/").pop().toLowerCase() === "comicinfo.xml");
+  if(comicInfo){
+    try{
+      const doc = new DOMParser().parseFromString(await comicInfo.text(), "application/xml");
+      const series = doc.querySelector("Series")?.textContent?.trim();
+      const number = doc.querySelector("Number")?.textContent?.trim();
+      const infoTitle = doc.querySelector("Title")?.textContent?.trim();
+      if(series) title = number ? `${series} #${number}` : series;
+      else if(infoTitle) title = infoTitle;
+    }catch{}
+  }
+  const pageEntries = entries.filter(isPageEntry).sort((a,b)=>naturalCompare(a.name,b.name));
+  if(!pageEntries.length) throw new Error("Tiada halaman imej dijumpai dalam fail ini.");
+  const pages = [];
+  for(const entry of pageEntries) pages.push(await entry.blob());
+  return {title, pages, format:extOf(file.name).toUpperCase()};
+}
+async function makeCover(blob){
+  try{
+    const bitmap = await createImageBitmap(blob);
+    const scale = Math.min(1, 480 / bitmap.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close?.();
+    return await new Promise(resolve=>canvas.toBlob(b=>resolve(b || blob),"image/jpeg",0.82));
+  }catch{ return blob; }
+}
+function newId(){ return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
+
+async function importFiles(fileList){
+  const files = [...fileList];
+  if(!files.length) return;
+  const status = $("#importStatus");
+  status.classList.remove("hidden","error","ok");
+  const archives = files.filter(f=>["cbz","zip","epub"].includes(extOf(f.name)));
+  const images = files.filter(f=>f.type.startsWith("image/") || IMAGE_EXT.includes(extOf(f.name)));
+  const unsupported = files.length - archives.length - images.length;
+  let done = 0;
+  try{
+    for(const file of archives){
+      status.textContent = `Mengimport ${file.name}…`;
+      const parsed = await parseComicFile(file);
+      const record = {
+        id:newId(), kind:"archive", title:parsed.title, fileName:file.name, format:parsed.format,
+        pageCount:parsed.pages.length, size:file.size, addedAt:Date.now(), lastReadAt:0,
+        currentPage:0, finished:false, coverBlob:await makeCover(parsed.pages[0]), fileBlob:file
+      };
+      await dbPut(record); done++;
+    }
+    if(images.length){
+      status.textContent = `Menggabungkan ${images.length} imej…`;
+      const sorted = images.sort((a,b)=>naturalCompare(a.name,b.name));
+      const record = {
+        id:newId(), kind:"images", title:cleanTitle(sorted[0].name), fileName:sorted[0].name, format:"IMEJ",
+        pageCount:sorted.length, size:sorted.reduce((sum,f)=>sum+f.size,0), addedAt:Date.now(), lastReadAt:0,
+        currentPage:0, finished:false, coverBlob:await makeCover(sorted[0]), pageBlobs:sorted
+      };
+      await dbPut(record); done++;
+    }
+    status.textContent = done ? `Siap. ${done} komik ditambah ke pustaka.${unsupported ? ` ${unsupported} fail tidak disokong dilangkau.` : ""}` : "Tiada fail yang disokong dipilih. Guna CBZ, ZIP, EPUB atau imej.";
+    status.classList.add(done ? "ok" : "error");
+    await loadLibrary();
+    updateStorageInfo();
+  }catch(error){
+    console.error(error);
+    status.textContent = `Import gagal: ${error.message || error}`;
+    status.classList.add("error");
+  }
+}
+
+/* ---------- Library ---------- */
+async function loadLibrary(){
+  const records = await dbAll().catch(()=>[]);
+  library = records.map(({fileBlob,pageBlobs,...rest})=>rest);
+  renderLibrary();
+}
+function comicStatus(comic){
+  if(comic.finished) return "finished";
+  if(comic.currentPage > 0) return "reading";
+  return "unread";
+}
+function renderLibrary(){
+  libraryUrls.forEach(url=>URL.revokeObjectURL(url)); libraryUrls = [];
+  const query = $("#librarySearch").value.trim().toLowerCase();
+  const sort = $("#librarySort").value;
+  let items = library.filter(c=>{
+    const statusOk = libraryFilter === "all" || comicStatus(c) === libraryFilter;
+    return statusOk && c.title.toLowerCase().includes(query);
+  });
+  items.sort((a,b)=>{
+    if(sort === "title") return naturalCompare(a.title,b.title);
+    if(sort === "recentAdded") return b.addedAt - a.addedAt;
+    return (b.lastReadAt || b.addedAt) - (a.lastReadAt || a.addedAt);
+  });
+  const grid = $("#libraryGrid");
+  grid.innerHTML = items.map(comic=>{
+    let cover = `<div class="cover">${esc(comic.title.slice(0,1).toUpperCase())}</div>`;
+    if(comic.coverBlob){
+      const url = URL.createObjectURL(comic.coverBlob); libraryUrls.push(url);
+      cover = `<div class="cover"><img src="${url}" alt=""></div>`;
+    }
+    const pct = comic.pageCount ? Math.round(((comic.currentPage || 0) + (comic.currentPage ? 1 : 0)) / comic.pageCount * 100) : 0;
+    const label = comic.finished ? "Selesai" : comic.currentPage ? `Halaman ${comic.currentPage+1} / ${comic.pageCount}` : `${comic.pageCount} halaman`;
+    return `<div class="card-wrap">
+      <button class="card" data-open-comic="${comic.id}" type="button">${cover}<div class="meta">
+        <div class="title">${esc(comic.title)}</div>
+        <div class="small">${esc(comic.format)} · ${label}<br>${fmtBytes(comic.size)}</div>
+        ${comic.currentPage || comic.finished ? `<div class="progress"><i style="width:${comic.finished ? 100 : pct}%"></i></div>` : ""}
+      </div></button>
+      <button class="delete-comic" data-delete-comic="${comic.id}" type="button" aria-label="Padam ${esc(comic.title)}">✕</button>
+    </div>`;
+  }).join("");
+  $("#libraryEmpty").classList.toggle("hidden", library.length > 0);
+  grid.classList.toggle("hidden", items.length === 0);
+  if(library.length && !items.length){
+    grid.classList.remove("hidden");
+    grid.innerHTML = `<p class="status" style="grid-column:1/-1">Tiada komik sepadan dengan carian atau tapisan ini.</p>`;
+  }
+  const cont = [...library].filter(c=>comicStatus(c)==="reading").sort((a,b)=>b.lastReadAt-a.lastReadAt)[0];
+  const box = $("#continueBox");
+  if(cont){
+    let img = "";
+    if(cont.coverBlob){ const url=URL.createObjectURL(cont.coverBlob); libraryUrls.push(url); img=`<img src="${url}" alt="">`; }
+    box.innerHTML = `${img}<div class="grow"><p style="margin:0;color:var(--cyan);font-weight:900;font-size:12px;letter-spacing:.08em">SAMBUNG BACA</p><h2>${esc(cont.title)}</h2><p>Halaman ${cont.currentPage+1} daripada ${cont.pageCount}</p></div><button class="btn primary" data-open-comic="${cont.id}" type="button">Sambung</button>`;
+    box.classList.remove("hidden");
+  }else{
+    box.classList.add("hidden"); box.innerHTML = "";
+  }
+  $$("[data-open-comic]").forEach(btn=>btn.addEventListener("click",()=>openLocalComic(btn.dataset.openComic)));
+  $$("[data-delete-comic]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const comic = library.find(c=>c.id===btn.dataset.deleteComic);
+    if(!confirm(`Padam “${comic?.title || "komik ini"}” daripada pustaka?`)) return;
+    await dbDelete(btn.dataset.deleteComic);
+    await loadLibrary(); updateStorageInfo(); toast("Komik dipadam.");
+  }));
+}
+async function openLocalComic(id){
+  const record = await dbGet(id);
+  if(!record){ toast("Komik tidak dijumpai dalam storan."); return; }
+  toast("Membuka komik…");
+  try{
+    let pages;
+    if(record.kind === "images") pages = record.pageBlobs;
+    else pages = (await parseComicFile(record.fileBlob)).pages;
+    const urls = pages.map(blob=>URL.createObjectURL(blob));
+    let saveTimer = null;
+    openReader({
+      title:record.title,
+      subtitle:`${record.format} · ${record.pageCount} halaman`,
+      pages:urls,
+      index:record.finished ? 0 : (record.currentPage || 0),
+      objectUrls:urls,
+      onProgress: async page => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(async()=>{
+          const fresh = await dbGet(id); if(!fresh) return;
+          fresh.currentPage = page;
+          fresh.finished = page >= fresh.pageCount - 1;
+          fresh.lastReadAt = Date.now();
+          await dbPut(fresh);
+        }, 250);
+      },
+      onClose: loadLibrary
+    });
+  }catch(error){
+    console.error(error);
+    toast(`Tidak dapat buka komik: ${error.message || error}`);
+  }
+}
+
+/* ---------- MangaDex ---------- */
+async function apiFetch(path, params){
+  const url = new URL(apiBase() + path);
+  if(params) for(const [key,value] of Object.entries(params)){
+    if(Array.isArray(value)) value.forEach(v=>url.searchParams.append(key,v));
+    else if(value !== undefined && value !== null && value !== "") url.searchParams.set(key,value);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 20000);
+  try{
+    const response = await fetch(url, {headers:{Accept:"application/json"}, signal:controller.signal});
+    const data = await response.json().catch(()=>null);
+    if(!response.ok){
+      const detail = data?.errors?.[0]?.detail || data?.error || `HTTP ${response.status}`;
+      throw new Error(detail);
+    }
+    return data;
+  }catch(error){
+    if(error.name === "AbortError") throw new Error("Sambungan tamat masa. Cuba lagi.");
+    throw error;
+  }finally{ clearTimeout(timer); }
+}
+function pickLocalized(obj){
+  if(!obj) return "";
+  return obj.en || obj.ms || obj.id || obj["ja-ro"] || obj.ko || obj.ja || Object.values(obj)[0] || "";
+}
+function mangaTitle(manga){
+  const title = pickLocalized(manga.attributes?.title);
+  if(title) return title;
+  const alt = manga.attributes?.altTitles?.map(pickLocalized).find(Boolean);
+  return alt || "Tanpa tajuk";
+}
+function relationship(manga,type){ return manga.relationships?.find(r=>r.type===type); }
+function coverUrl(manga,size=256){
+  const fileName = relationship(manga,"cover_art")?.attributes?.fileName;
+  return fileName ? `https://uploads.mangadex.org/covers/${manga.id}/${fileName}.${size}.jpg` : "";
+}
+function authorName(manga){
+  return relationship(manga,"author")?.attributes?.name || relationship(manga,"artist")?.attributes?.name || "";
+}
+async function loadExplore(reset=true){
+  if(exploreState.loading) return;
+  exploreState.loading = true;
+  if(reset){ exploreState.offset = 0; $("#exploreGrid").innerHTML = Array.from({length:12},()=>'<div class="skeleton"></div>').join(""); }
+  const status = $("#exploreStatus");
+  status.className = "status";
+  status.textContent = "Memuatkan senarai dari MangaDex…";
+  $("#exploreMore").classList.add("hidden");
+  const params = {
+    "includes[]":["cover_art","author","artist"],
+    "contentRating[]":["safe","suggestive"],
+    "availableTranslatedLanguage[]":[settings.exploreLang],
+    hasAvailableChapters:"true",
+    limit:24,
+    offset:exploreState.offset
+  };
+  const original = {manhwa:"ko",manga:"ja",manhua:"zh"}[exploreState.type];
+  if(original) params["originalLanguage[]"] = [original];
+  if(exploreState.query){
+    params.title = exploreState.query;
+    params["order[relevance]"] = "desc";
+  }else if(exploreState.sort === "latest"){
+    params["order[latestUploadedChapter]"] = "desc";
+  }else{
+    params["order[followedCount]"] = "desc";
+  }
+  try{
+    const data = await apiFetch("/manga", params);
+    const items = data.data || [];
+    exploreState.total = data.total || items.length;
+    const html = items.map(manga=>{
+      const cover = coverUrl(manga);
+      const meta = [authorName(manga), manga.attributes?.year, manga.attributes?.status].filter(Boolean).join(" · ");
+      return `<button class="card" data-manga-id="${manga.id}" type="button">
+        <div class="cover">${cover ? `<img loading="lazy" src="${esc(cover)}" alt="">` : esc(mangaTitle(manga).slice(0,1))}</div>
+        <div class="meta"><div class="title">${esc(mangaTitle(manga))}</div><div class="small">${esc(meta || "MangaDex")}</div></div>
+      </button>`;
+    }).join("");
+    if(reset) $("#exploreGrid").innerHTML = html;
+    else $("#exploreGrid").insertAdjacentHTML("beforeend", html);
+    $$("[data-manga-id]", $("#exploreGrid")).forEach(btn=>{
+      if(btn.dataset.bound) return; btn.dataset.bound = "1";
+      btn.addEventListener("click",()=>openDetail(btn.dataset.mangaId));
+    });
+    exploreState.offset += items.length;
+    status.textContent = items.length || exploreState.offset ? `${exploreState.offset} daripada ${exploreState.total.toLocaleString()} tajuk · Bab ${settings.exploreLang.toUpperCase()}` : "Tiada tajuk dijumpai untuk carian dan bahasa ini.";
+    $("#exploreMore").classList.toggle("hidden", exploreState.offset >= exploreState.total);
+  }catch(error){
+    console.error(error);
+    if(reset) $("#exploreGrid").innerHTML = "";
+    status.className = "status error";
+    status.innerHTML = `Teroka tidak dapat dimuatkan: ${esc(error.message || error)}<br>Semak URL proksi dalam Tetapan → Sumber Online, kemudian cuba lagi.`;
+  }finally{
+    exploreState.loading = false;
+  }
+}
+async function openDetail(id){
+  showView("detail");
+  detailState = {manga:null,chapters:[],offset:0,total:0,loading:false,sortDesc:true};
+  $("#chapterSortBtn").textContent = "Bab terbaru dahulu";
+  $("#detailContent").innerHTML = `<p class="status">Memuatkan maklumat tajuk…</p>`;
+  $("#chapterList").innerHTML = "";
+  $("#chapterStatus").textContent = "";
+  $("#chapterMore").classList.add("hidden");
+  try{
+    const data = await apiFetch(`/manga/${id}`, {"includes[]":["cover_art","author","artist"]});
+    const manga = data.data;
+    detailState.manga = manga;
+    const attrs = manga.attributes || {};
+    const tags = (attrs.tags || []).map(tag=>pickLocalized(tag.attributes?.name)).filter(Boolean).slice(0,14);
+    const desc = pickLocalized(attrs.description) || "Tiada sinopsis untuk tajuk ini.";
+    const meta = [authorName(manga), attrs.year, attrs.status, attrs.originalLanguage?.toUpperCase()].filter(Boolean).join(" · ");
+    $("#detailContent").innerHTML = `<div class="detail-hero">
+      ${coverUrl(manga,512) ? `<img src="${esc(coverUrl(manga,512))}" alt="">` : `<div class="cover" style="width:150px;aspect-ratio:3/4;border-radius:20px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">${esc(mangaTitle(manga).slice(0,1))}</div>`}
+      <div>
+        <h1>${esc(mangaTitle(manga))}</h1>
+        <p class="sub">${esc(meta)}</p>
+        <div class="tags">${tags.map(tag=>`<span class="tag">${esc(tag)}</span>`).join("")}</div>
+        <p class="desc">${esc(desc)}</p>
+        <p class="sub">Data dan bab daripada <a href="https://mangadex.org/title/${manga.id}" target="_blank" rel="noopener">MangaDex</a></p>
+      </div>
+    </div>`;
+    await loadChapters(true);
+  }catch(error){
+    console.error(error);
+    $("#detailContent").innerHTML = `<p class="status error">Tidak dapat muatkan tajuk: ${esc(error.message || error)}</p>`;
+  }
+}
+async function loadChapters(reset=false){
+  if(!detailState.manga || detailState.loading) return;
+  detailState.loading = true;
+  if(reset){ detailState.offset = 0; detailState.chapters = []; $("#chapterList").innerHTML = ""; }
+  const status = $("#chapterStatus");
+  status.className = "status";
+  status.textContent = `Memuatkan bab ${settings.exploreLang.toUpperCase()}…`;
+  $("#chapterMore").classList.add("hidden");
+  try{
+    const data = await apiFetch(`/manga/${detailState.manga.id}/feed`, {
+      "translatedLanguage[]":[settings.exploreLang],
+      "contentRating[]":["safe","suggestive"],
+      "includes[]":["scanlation_group"],
+      "order[volume]":detailState.sortDesc ? "desc" : "asc",
+      "order[chapter]":detailState.sortDesc ? "desc" : "asc",
+      limit:100,
+      offset:detailState.offset
+    });
+    const items = data.data || [];
+    detailState.total = data.total || items.length;
+    detailState.chapters.push(...items);
+    detailState.offset += items.length;
+    renderChapters();
+    status.textContent = detailState.chapters.length ? `${detailState.chapters.length} daripada ${detailState.total} bab ${settings.exploreLang.toUpperCase()} dimuatkan.` : `Tiada bab ${settings.exploreLang.toUpperCase()} untuk tajuk ini. Cuba tukar bahasa bab dalam Tetapan.`;
+    $("#chapterMore").classList.toggle("hidden", detailState.offset >= detailState.total);
+  }catch(error){
+    console.error(error);
+    status.className = "status error";
+    status.textContent = `Senarai bab tidak dapat dimuatkan: ${error.message || error}`;
+  }finally{
+    detailState.loading = false;
+  }
+}
+function chapterGroup(chapter){
+  return chapter.relationships?.find(r=>r.type==="scanlation_group")?.attributes?.name || "";
+}
+function renderChapters(){
+  $("#chapterList").innerHTML = detailState.chapters.map(chapter=>{
+    const a = chapter.attributes || {};
+    const external = Boolean(a.externalUrl);
+    const name = a.title || (external ? "Bab luar" : "Bab tanpa tajuk");
+    const small = [chapterGroup(chapter), a.pages ? `${a.pages} halaman` : "", fmtDate(a.publishAt || a.readableAt)].filter(Boolean).join(" · ");
+    return `<button class="chapter" data-chapter-id="${chapter.id}" type="button">
+      <span class="num">Bab ${esc(a.chapter || "—")}</span>
+      <span class="grow"><span class="name">${esc(name)}</span><span class="small" style="display:block">${esc(small)}</span></span>
+      ${external ? '<span class="badge">LUAR ↗</span>' : '<span class="badge">BACA</span>'}
+    </button>`;
+  }).join("");
+  $$("[data-chapter-id]", $("#chapterList")).forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const chapter = detailState.chapters.find(c=>c.id===btn.dataset.chapterId);
+      if(chapter) readOnlineChapter(chapter);
+    });
+  });
+}
+function onlineProgress(){
+  try{ return JSON.parse(localStorage.getItem("mykomik-online-progress") || "{}"); }catch{ return {}; }
+}
+function saveOnlineProgress(chapterId,page,total){
+  const all = onlineProgress();
+  all[chapterId] = {page,total,updatedAt:Date.now()};
+  localStorage.setItem("mykomik-online-progress", JSON.stringify(all));
+}
+function chronologicalChapters(){
+  return [...detailState.chapters]
+    .filter(c=>!c.attributes?.externalUrl)
+    .sort((a,b)=>{
+      const av = parseFloat(a.attributes?.volume) || 0, bv = parseFloat(b.attributes?.volume) || 0;
+      const ac = parseFloat(a.attributes?.chapter) || 0, bc = parseFloat(b.attributes?.chapter) || 0;
+      return av-bv || ac-bc || new Date(a.attributes?.publishAt||0)-new Date(b.attributes?.publishAt||0);
+    });
+}
+async function readOnlineChapter(chapter){
+  const a = chapter.attributes || {};
+  if(a.externalUrl){ window.open(a.externalUrl,"_blank","noopener"); return; }
+  toast("Memuatkan halaman bab…");
+  try{
+    const data = await apiFetch(`/at-home/server/${chapter.id}`);
+    const files = settings.dataSaver ? data.chapter?.dataSaver : data.chapter?.data;
+    const folder = settings.dataSaver ? "data-saver" : "data";
+    if(!data.baseUrl || !data.chapter?.hash || !files?.length) throw new Error("Pelayan halaman MangaDex tidak memberi senarai halaman.");
+    const pages = files.map(file=>`${data.baseUrl}/${folder}/${data.chapter.hash}/${file}`);
+    const ordered = chronologicalChapters();
+    const pos = ordered.findIndex(c=>c.id===chapter.id);
+    const prev = pos > 0 ? ordered[pos-1] : null;
+    const next = pos >= 0 && pos < ordered.length-1 ? ordered[pos+1] : null;
+    const saved = onlineProgress()[chapter.id];
+    openReader({
+      title:mangaTitle(detailState.manga),
+      subtitle:`Bab ${a.chapter || "—"}${a.title ? " · " + a.title : ""} · ${settings.exploreLang.toUpperCase()}`,
+      pages,
+      index:saved && saved.page < pages.length ? saved.page : 0,
+      onProgress:page=>saveOnlineProgress(chapter.id,page,pages.length),
+      onPrevChapter:prev ? ()=>readOnlineChapter(prev) : null,
+      onNextChapter:next ? ()=>readOnlineChapter(next) : null
+    });
+  }catch(error){
+    console.error(error);
+    toast(`Bab tidak dapat dibuka: ${error.message || error}`);
+  }
+}
+
+/* ---------- Reader ---------- */
+function openReader(options){
+  closeReader(false);
+  reader = {
+    pages:options.pages || [],
+    title:options.title || "MyKomik",
+    subtitle:options.subtitle || "",
+    index:Math.min(Math.max(0,options.index || 0), Math.max(0,(options.pages || []).length-1)),
+    mode:settings.mode,
+    onProgress:options.onProgress || null,
+    onPrevChapter:options.onPrevChapter || null,
+    onNextChapter:options.onNextChapter || null,
+    onClose:options.onClose || null,
+    objectUrls:options.objectUrls || []
+  };
+  $("#readerTitle").textContent = reader.title;
+  $("#readerSubtitle").textContent = reader.subtitle;
+  $("#reader").classList.add("open");
+  $("#reader").classList.remove("controls-hidden");
+  document.body.style.overflow = "hidden";
+  renderReader(true);
+  reportProgress();
+}
+function closeReader(runCallback=true){
+  if(!reader) return;
+  const old = reader; reader = null;
+  $("#reader").classList.remove("open");
+  $("#readerPages").innerHTML = "";
+  document.body.style.overflow = "";
+  old.objectUrls.forEach(url=>URL.revokeObjectURL(url));
+  if(runCallback) old.onClose?.();
+}
+function reportProgress(){ if(reader) reader.onProgress?.(reader.index); }
+function effectiveMode(){
+  if(reader.mode === "double" && window.innerWidth < 760) return "single";
+  return reader.mode;
+}
+function renderReader(restore=false){
+  if(!reader) return;
+  const box = $("#readerPages");
+  const mode = effectiveMode();
+  box.className = `reader-pages ${mode === "vertical" ? "vertical" : "paged"} ${mode === "double" ? "double" : ""}`;
+  box.style.gap = mode === "vertical" ? `${settings.gap}px` : "0";
+  box.style.filter = `brightness(${settings.brightness}%)`;
+  if(mode === "vertical"){
+    box.innerHTML = reader.pages.map((src,i)=>`<img data-page="${i}" src="${esc(src)}" alt="Halaman ${i+1}" ${Math.abs(i-reader.index)>3 ? 'loading="lazy"' : ""}>`).join("");
+    if(restore){
+      requestAnimationFrame(()=>{
+        const el = box.querySelector(`[data-page="${reader.index}"]`);
+        if(el) box.scrollTop = el.offsetTop;
+      });
+    }
+  }else{
+    const indexes = mode === "double" ? [reader.index, reader.index+1].filter(i=>i<reader.pages.length) : [reader.index];
+    const ordered = settings.dir === "rtl" && indexes.length === 2 ? [...indexes].reverse() : indexes;
+    box.innerHTML = `<div class="spread">${ordered.map(i=>`<img data-page="${i}" src="${esc(reader.pages[i])}" alt="Halaman ${i+1}">`).join("")}</div>`;
+  }
+  updateReaderControls();
+}
+function updateReaderControls(){
+  if(!reader) return;
+  const total = reader.pages.length;
+  $("#readerPageLabel").textContent = total ? `${reader.index+1} / ${total}` : "0 / 0";
+  const slider = $("#readerSlider");
+  slider.max = Math.max(0,total-1);
+  slider.value = reader.index;
+  $("#readerModeBtn").textContent = {vertical:"Menegak",single:"Satu",double:"Dua"}[reader.mode];
+  $("#prevChapterBtn").disabled = !reader.onPrevChapter;
+  $("#nextChapterBtn").disabled = !reader.onNextChapter;
+  $("#prevPageBtn").disabled = reader.index <= 0;
+  $("#nextPageBtn").disabled = reader.index >= total-1;
+}
+function setReaderPage(index, scroll=true){
+  if(!reader) return;
+  const next = Math.min(Math.max(0,index), reader.pages.length-1);
+  if(next === reader.index && effectiveMode() !== "vertical"){ updateReaderControls(); return; }
+  reader.index = next;
+  if(effectiveMode() === "vertical"){
+    if(scroll){
+      const el = $("#readerPages").querySelector(`[data-page="${next}"]`);
+      if(el) $("#readerPages").scrollTo({top:el.offsetTop,behavior:"smooth"});
+    }
+    updateReaderControls();
+  }else{
+    renderReader(false);
+  }
+  reportProgress();
+}
+function stepReader(direction){
+  if(!reader) return;
+  const step = effectiveMode() === "double" ? 2 : 1;
+  setReaderPage(reader.index + direction * step);
+}
+let readerScrollTick = false;
+$("#readerPages").addEventListener("scroll",()=>{
+  if(!reader || effectiveMode() !== "vertical" || readerScrollTick) return;
+  readerScrollTick = true;
+  requestAnimationFrame(()=>{
+    readerScrollTick = false;
+    if(!reader) return;
+    const box = $("#readerPages");
+    const marker = box.scrollTop + box.clientHeight * 0.35;
+    let current = 0;
+    for(const img of $$("img[data-page]",box)){
+      if(img.offsetTop <= marker) current = Number(img.dataset.page);
+      else break;
+    }
+    if(current !== reader.index){
+      reader.index = current;
+      updateReaderControls();
+      reportProgress();
+    }
+  });
+});
+let touchStart = null;
+$("#readerPages").addEventListener("touchstart",e=>{ touchStart = e.changedTouches[0]; },{passive:true});
+$("#readerPages").addEventListener("touchend",e=>{
+  if(!reader || effectiveMode() === "vertical" || !touchStart) return;
+  const end = e.changedTouches[0];
+  const dx = end.clientX - touchStart.clientX;
+  const dy = end.clientY - touchStart.clientY;
+  touchStart = null;
+  if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
+    const forward = settings.dir === "rtl" ? dx > 0 : dx < 0;
+    stepReader(forward ? 1 : -1);
+  }
+},{passive:true});
+$("#readerPages").addEventListener("click",e=>{
+  if(!reader) return;
+  if(effectiveMode() === "vertical"){
+    $("#reader").classList.toggle("controls-hidden");
+    return;
+  }
+  const x = e.clientX / window.innerWidth;
+  if(x > 0.36 && x < 0.64){ $("#reader").classList.toggle("controls-hidden"); return; }
+  const tappedRight = x >= 0.64;
+  const forward = settings.dir === "rtl" ? !tappedRight : tappedRight;
+  stepReader(forward ? 1 : -1);
+});
+$("#readerBack").addEventListener("click",()=>closeReader(true));
+$("#prevPageBtn").addEventListener("click",()=>stepReader(-1));
+$("#nextPageBtn").addEventListener("click",()=>stepReader(1));
+$("#prevChapterBtn").addEventListener("click",()=>reader?.onPrevChapter?.());
+$("#nextChapterBtn").addEventListener("click",()=>reader?.onNextChapter?.());
+$("#readerSlider").addEventListener("input",e=>setReaderPage(Number(e.target.value)));
+$("#readerModeBtn").addEventListener("click",()=>{
+  if(!reader) return;
+  const modes = ["vertical","single","double"];
+  reader.mode = modes[(modes.indexOf(reader.mode)+1)%modes.length];
+  settings.mode = reader.mode; saveSettings(); applySettings(false);
+  renderReader(true);
+});
+document.addEventListener("keydown",e=>{
+  if(!reader) return;
+  if(e.key === "Escape") closeReader(true);
+  if(e.key === "ArrowRight") stepReader(settings.dir === "rtl" ? -1 : 1);
+  if(e.key === "ArrowLeft") stepReader(settings.dir === "rtl" ? 1 : -1);
+  if(e.key === " " && effectiveMode() !== "vertical"){ e.preventDefault(); stepReader(1); }
+});
+window.addEventListener("resize",()=>{ if(reader && reader.mode === "double") renderReader(false); });
+
+/* ---------- Settings / navigation ---------- */
+function setActive(container, selector, value, attr){
+  $$(selector,container).forEach(el=>el.classList.toggle("active", el.dataset[attr] === value));
+}
+function applySettings(updateProxyInput=true){
+  document.body.classList.toggle("light", settings.theme === "light");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", settings.theme === "light" ? "#eef3fb" : "#050b1a");
+  setActive($("#themeSeg"),"button",settings.theme,"theme");
+  setActive($("#modeList"),".mode-btn",settings.mode,"mode");
+  setActive($("#dirSeg"),"button",settings.dir,"dir");
+  setActive($("#settingsLangSeg"),"button",settings.exploreLang,"lang");
+  setActive($("#exploreLangs"),".chip",settings.exploreLang,"lang");
+  setActive($("#exploreTypes"),".chip",exploreState.type,"type");
+  setActive($("#exploreSort"),".chip",exploreState.sort,"sort");
+  $("#gapRange").value = settings.gap;
+  $("#gapLabel").textContent = settings.gap === 0 ? "Tiada jurang" : `${settings.gap} px`;
+  $("#brightnessRange").value = settings.brightness;
+  $("#brightnessLabel").textContent = `${settings.brightness}%`;
+  if(updateProxyInput) $("#proxyInput").value = settings.proxyUrl || "";
+  $("#apiBaseLabel").textContent = apiBase();
+  $("#dataSaverTitle").textContent = `Penjimatan Data: ${settings.dataSaver ? "Hidup, halaman data-saver" : "Mati, halaman kualiti penuh"}`;
+  $("#dataSaverToggle").setAttribute("aria-pressed", String(settings.dataSaver));
+  if(!$("#proxyStatus").textContent){
+    $("#proxyStatus").textContent = settings.proxyUrl ? `Mod proksi: ${settings.proxyUrl}` : "Mod terus: https://api.mangadex.org";
+  }
+}
+async function updateStorageInfo(){
+  const el = $("#storageInfo");
+  try{
+    if(navigator.storage?.estimate){
+      const est = await navigator.storage.estimate();
+      el.textContent = `Digunakan oleh browser ini: ${fmtBytes(est.usage || 0)}${est.quota ? ` daripada ${fmtBytes(est.quota)}` : ""}. ${library.length} komik dalam pustaka.`;
+    }else{
+      el.textContent = `Browser ini tidak melaporkan anggaran storan. ${library.length} komik dalam pustaka.`;
+    }
+  }catch{
+    el.textContent = `${library.length} komik dalam pustaka.`;
+  }
+}
+function showView(name){
+  $$(".view").forEach(view=>view.classList.toggle("active", view.id === `view-${name}`));
+  $$(".bottom-nav button").forEach(btn=>btn.classList.toggle("active", btn.dataset.view === name || (name === "detail" && btn.dataset.view === "explore")));
+  window.scrollTo({top:0,behavior:"instant"});
+  if(name === "explore" && !exploreStarted){ exploreStarted = true; loadExplore(true); }
+  if(name === "settings") updateStorageInfo();
+}
+$$(".bottom-nav button").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
+$("#detailBack").addEventListener("click",()=>showView("explore"));
+
+$("#importBtn").addEventListener("click",()=>$("#fileInput").click());
+$("#importBtnEmpty").addEventListener("click",()=>$("#fileInput").click());
+$("#fileInput").addEventListener("change",e=>{ importFiles(e.target.files); e.target.value = ""; });
+["dragenter","dragover"].forEach(name=>document.addEventListener(name,e=>{ e.preventDefault(); document.body.classList.add("drop-active"); }));
+["dragleave","drop"].forEach(name=>document.addEventListener(name,e=>{ e.preventDefault(); document.body.classList.remove("drop-active"); }));
+document.addEventListener("drop",e=>importFiles(e.dataTransfer.files));
+$("#librarySearch").addEventListener("input",renderLibrary);
+$("#librarySort").addEventListener("change",renderLibrary);
+$$("#libraryFilters .chip").forEach(chip=>chip.addEventListener("click",()=>{
+  libraryFilter = chip.dataset.filter;
+  setActive($("#libraryFilters"),".chip",libraryFilter,"filter");
+  renderLibrary();
+}));
+
+$("#exploreSearchForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  exploreState.query = $("#exploreSearch").value.trim();
+  loadExplore(true);
+});
+$$("#exploreSort .chip").forEach(chip=>chip.addEventListener("click",()=>{
+  exploreState.sort = chip.dataset.sort; applySettings(false); loadExplore(true);
+}));
+$$("#exploreTypes .chip").forEach(chip=>chip.addEventListener("click",()=>{
+  exploreState.type = chip.dataset.type; settings.exploreType = chip.dataset.type; saveSettings(); applySettings(false); loadExplore(true);
+}));
+$$("#exploreLangs .chip").forEach(chip=>chip.addEventListener("click",()=>{
+  settings.exploreLang = chip.dataset.lang; saveSettings(); applySettings(false); loadExplore(true);
+}));
+$("#exploreMore").addEventListener("click",()=>loadExplore(false));
+$("#chapterMore").addEventListener("click",()=>loadChapters(false));
+$("#chapterSortBtn").addEventListener("click",()=>{
+  detailState.sortDesc = !detailState.sortDesc;
+  $("#chapterSortBtn").textContent = detailState.sortDesc ? "Bab terbaru dahulu" : "Bab terawal dahulu";
+  loadChapters(true);
+});
+
+$$("#themeSeg button").forEach(btn=>btn.addEventListener("click",()=>{ settings.theme=btn.dataset.theme; saveSettings(); applySettings(false); }));
+$$("#modeList .mode-btn").forEach(btn=>btn.addEventListener("click",()=>{ settings.mode=btn.dataset.mode; saveSettings(); applySettings(false); }));
+$$("#dirSeg button").forEach(btn=>btn.addEventListener("click",()=>{ settings.dir=btn.dataset.dir; saveSettings(); applySettings(false); }));
+$$("#settingsLangSeg button").forEach(btn=>btn.addEventListener("click",()=>{
+  settings.exploreLang=btn.dataset.lang; saveSettings(); applySettings(false);
+  if(exploreStarted) loadExplore(true);
+}));
+$("#gapRange").addEventListener("input",e=>{ settings.gap=Number(e.target.value); saveSettings(); applySettings(false); });
+$("#brightnessRange").addEventListener("input",e=>{ settings.brightness=Number(e.target.value); saveSettings(); applySettings(false); });
+$("#dataSaverToggle").addEventListener("click",()=>{ settings.dataSaver=!settings.dataSaver; saveSettings(); applySettings(false); });
+
+function validateProxy(value){
+  const clean = value.trim().replace(/\/+$/,"");
+  if(!clean) return {ok:false,message:"Masukkan URL proksi dahulu, atau guna Padam untuk mod terus."};
+  try{
+    const url = new URL(clean);
+    if(url.protocol !== "https:" || (url.pathname !== "/" && url.pathname !== "")){
+      return {ok:false,message:"Masukkan URL https yang sah tanpa laluan di hujung, contohnya https://nama.workers.dev"};
+    }
+    return {ok:true,value:clean};
+  }catch{
+    return {ok:false,message:"URL proksi tidak sah. Semak semula ejaan dia."};
+  }
+}
+$("#proxySave").addEventListener("click",()=>{
+  const result = validateProxy($("#proxyInput").value);
+  const status = $("#proxyStatus");
+  if(!result.ok){ status.className="status error"; status.textContent=result.message; return; }
+  settings.proxyUrl = result.value; saveSettings(); applySettings(true);
+  status.className="status ok"; status.textContent=`URL proksi disimpan: ${result.value}`;
+  if(exploreStarted) loadExplore(true);
+});
+$("#proxyDelete").addEventListener("click",()=>{
+  settings.proxyUrl = ""; saveSettings(); applySettings(true);
+  const status = $("#proxyStatus");
+  status.className="status"; status.textContent="URL proksi dipadam. Mod terus ke api.mangadex.org, Teroka mungkin disekat CORS.";
+  if(exploreStarted) loadExplore(true);
+});
+$("#proxyTest").addEventListener("click",async()=>{
+  const status = $("#proxyStatus");
+  const result = validateProxy($("#proxyInput").value);
+  if(!result.ok){ status.className="status error"; status.textContent=result.message; return; }
+  settings.proxyUrl = result.value; saveSettings(); applySettings(true);
+  status.className="status"; status.textContent="Menguji sambungan proksi dan MangaDex…";
+  try{
+    const health = await fetch(`${result.value}/health`,{headers:{Accept:"application/json"}}).then(async r=>{
+      const data = await r.json().catch(()=>null);
+      if(!r.ok || !data?.ok) throw new Error(`Health check gagal, HTTP ${r.status}`);
+      return data;
+    });
+    const manga = await apiFetch("/manga",{limit:1,"contentRating[]":["safe"]});
+    status.className="status ok";
+    status.textContent=`Sambungan berjaya. ${health.service || "Proksi"} hidup dan MangaDex membalas ${manga.total?.toLocaleString?.() || ""} tajuk. Pergi tab Teroka.`;
+    if(exploreStarted) loadExplore(true);
+  }catch(error){
+    console.error(error);
+    status.className="status error";
+    status.textContent=`Ujian gagal: ${error.message || error}. Semak URL proksi dan pastikan Worker sudah deploy.`;
+  }
+});
+$("#clearLibrary").addEventListener("click",async()=>{
+  if(!library.length){ toast("Pustaka sudah kosong."); return; }
+  if(!confirm("Padam seluruh pustaka? Semua komik import dan kemajuan bacaan pada peranti ini akan dibuang.")) return;
+  await dbClear();
+  localStorage.removeItem("mykomik-online-progress");
+  await loadLibrary(); updateStorageInfo(); toast("Seluruh pustaka dipadam.");
+});
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); deferredInstall = e; $("#installBtn").classList.remove("hidden");
+});
+$("#installBtn").addEventListener("click",async()=>{
+  if(!deferredInstall) return;
+  await deferredInstall.prompt();
+  deferredInstall = null;
+  $("#installBtn").classList.add("hidden");
+});
+if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+
+exploreState.type = settings.exploreType || "manhwa";
+applySettings(true);
+loadLibrary().then(updateStorageInfo);
+</script>
+</body>
+</html>
