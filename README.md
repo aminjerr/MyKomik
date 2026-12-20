@@ -35,3 +35,14 @@ Fail `cloudflare-worker.js` ialah backup kod proksi yang sudah deploy. Dia boleh
 - URL halaman MangaDex bersifat sementara, jadi bab dalam talian perlukan internet setiap kali dibuka.
 - Selepas URL GitHub Pages diketahui, lebih selamat tukar `ALLOWED_ORIGIN` dalam Cloudflare Worker daripada `"*"` kepada origin GitHub Pages sahaja, contohnya `"https://username.github.io"`. Jangan masukkan nama repository dalam origin.
 - Untuk update app, upload fail baru dan gantikan fail lama dalam repository. Selepas commit, refresh app. Jika versi lama masih keluar, tutup dan buka semula PWA.
+
+
+## Kemas kini v1.1.1
+
+Betulkan halaman bab online yang keluar ikon imej rosak.
+
+1. Ganti `index.html` dan `sw.js` dalam repository GitHub dengan versi dalam zip ini.
+2. Buka Cloudflare Worker `mykomik-mangadex-proxy`, ganti seluruh kod dengan `cloudflare-worker.js` versi ini, tekan **Deploy**.
+3. Refresh app MyKomik dan buka semula bab.
+
+Worker v1.1.1 tambah endpoint `/page/{chapterId}/{data|data-saver}/{index}`. App minta halaman melalui Worker, Worker pula ambil dari pelayan MangaDex@Home dengan `forcePort443=true`. Kalau laluan proksi gagal, app cuba host asal `uploads.mangadex.org` dengan `referrerpolicy="no-referrer"`.

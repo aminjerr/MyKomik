@@ -302,7 +302,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
         <h2>Cara Pasang</h2>
         <p class="hint"><b>Android Chrome:</b> buka menu ⋮, pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.</p>
         <p class="hint"><b>iPhone Safari:</b> ketik butang Kongsi, pilih “Tambah ke Skrin Utama”.</p>
-        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.1.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
+        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.1.1 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
       </div>
     </div>
   </section>
@@ -767,7 +767,7 @@ async function loadExplore(reset=true){
       const cover = coverUrl(manga);
       const meta = [authorName(manga), manga.attributes?.year, manga.attributes?.status].filter(Boolean).join(" · ");
       return `<button class="card" data-manga-id="${manga.id}" type="button">
-        <div class="cover">${cover ? `<img loading="lazy" src="${esc(cover)}" alt="">` : esc(mangaTitle(manga).slice(0,1))}</div>
+        <div class="cover">${cover ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(cover)}" alt="">` : esc(mangaTitle(manga).slice(0,1))}</div>
         <div class="meta"><div class="title">${esc(mangaTitle(manga))}</div><div class="small">${esc(meta || "MangaDex")}</div></div>
       </button>`;
     }).join("");
@@ -806,7 +806,7 @@ async function openDetail(id){
     const desc = pickLocalized(attrs.description) || "Tiada sinopsis untuk tajuk ini.";
     const meta = [authorName(manga), attrs.year, attrs.status, attrs.originalLanguage?.toUpperCase()].filter(Boolean).join(" · ");
     $("#detailContent").innerHTML = `<div class="detail-hero">
-      ${coverUrl(manga,512) ? `<img src="${esc(coverUrl(manga,512))}" alt="">` : `<div class="cover" style="width:150px;aspect-ratio:3/4;border-radius:20px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">${esc(mangaTitle(manga).slice(0,1))}</div>`}
+      ${coverUrl(manga,512) ? `<img referrerpolicy="no-referrer" src="${esc(coverUrl(manga,512))}" alt="">` : `<div class="cover" style="width:150px;aspect-ratio:3/4;border-radius:20px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">${esc(mangaTitle(manga).slice(0,1))}</div>`}
       <div>
         <h1>${esc(mangaTitle(manga))}</h1>
         <p class="sub">${esc(meta)}</p>
@@ -898,11 +898,12 @@ async function readOnlineChapter(chapter){
   if(a.externalUrl){ window.open(a.externalUrl,"_blank","noopener"); return; }
   toast("Memuatkan halaman bab…");
   try{
-    const data = await apiFetch(`/at-home/server/${chapter.id}`);
+    const data = await apiFetch(`/at-home/server/${chapter.id}`, {forcePort443:"true"});
     const files = settings.dataSaver ? data.chapter?.dataSaver : data.chapter?.data;
     const folder = settings.dataSaver ? "data-saver" : "data";
     if(!data.baseUrl || !data.chapter?.hash || !files?.length) throw new Error("Pelayan halaman MangaDex tidak memberi senarai halaman.");
-    const pages = files.map(file=>`${data.baseUrl}/${folder}/${data.chapter.hash}/${file}`);
+    const pages = files.map((file,i)=> settings.proxyUrl ? `${apiBase()}/page/${chapter.id}/${folder}/${i}` : `${data.baseUrl}/${folder}/${data.chapter.hash}/${file}`);
+    const fallbackPages = files.map(file=>`https://uploads.mangadex.org/${folder}/${data.chapter.hash}/${file}`);
     const ordered = chronologicalChapters();
     const pos = ordered.findIndex(c=>c.id===chapter.id);
     const prev = pos > 0 ? ordered[pos-1] : null;
@@ -912,6 +913,7 @@ async function readOnlineChapter(chapter){
       title:mangaTitle(detailState.manga),
       subtitle:`Bab ${a.chapter || "—"}${a.title ? " · " + a.title : ""} · ${settings.exploreLang.toUpperCase()}`,
       pages,
+      fallbackPages,
       index:saved && saved.page < pages.length ? saved.page : 0,
       onProgress:page=>saveOnlineProgress(chapter.id,page,pages.length),
       onPrevChapter:prev ? ()=>readOnlineChapter(prev) : null,
@@ -928,6 +930,7 @@ function openReader(options){
   closeReader(false);
   reader = {
     pages:options.pages || [],
+    fallbackPages:options.fallbackPages || [],
     title:options.title || "MyKomik",
     subtitle:options.subtitle || "",
     index:Math.min(Math.max(0,options.index || 0), Math.max(0,(options.pages || []).length-1)),
@@ -968,7 +971,7 @@ function renderReader(restore=false){
   box.style.gap = mode === "vertical" ? `${settings.gap}px` : "0";
   box.style.filter = `brightness(${settings.brightness}%)`;
   if(mode === "vertical"){
-    box.innerHTML = reader.pages.map((src,i)=>`<img data-page="${i}" src="${esc(src)}" alt="Halaman ${i+1}" ${Math.abs(i-reader.index)>3 ? 'loading="lazy"' : ""}>`).join("");
+    box.innerHTML = reader.pages.map((src,i)=>`<img data-page="${i}" src="${esc(src)}" ${reader.fallbackPages[i] ? `data-fallback="${esc(reader.fallbackPages[i])}"` : ""} referrerpolicy="no-referrer" alt="Halaman ${i+1}" ${Math.abs(i-reader.index)>3 ? 'loading="lazy"' : ""}>`).join("");
     if(restore){
       requestAnimationFrame(()=>{
         const el = box.querySelector(`[data-page="${reader.index}"]`);
@@ -978,7 +981,7 @@ function renderReader(restore=false){
   }else{
     const indexes = mode === "double" ? [reader.index, reader.index+1].filter(i=>i<reader.pages.length) : [reader.index];
     const ordered = settings.dir === "rtl" && indexes.length === 2 ? [...indexes].reverse() : indexes;
-    box.innerHTML = `<div class="spread">${ordered.map(i=>`<img data-page="${i}" src="${esc(reader.pages[i])}" alt="Halaman ${i+1}">`).join("")}</div>`;
+    box.innerHTML = `<div class="spread">${ordered.map(i=>`<img data-page="${i}" src="${esc(reader.pages[i])}" ${reader.fallbackPages[i] ? `data-fallback="${esc(reader.fallbackPages[i])}"` : ""} referrerpolicy="no-referrer" alt="Halaman ${i+1}">`).join("")}</div>`;
   }
   updateReaderControls();
 }
@@ -1016,6 +1019,20 @@ function stepReader(direction){
   const step = effectiveMode() === "double" ? 2 : 1;
   setReaderPage(reader.index + direction * step);
 }
+$("#readerPages").addEventListener("error",e=>{
+  const img = e.target;
+  if(!(img instanceof HTMLImageElement) || img.dataset.page === undefined) return;
+  const fallback = img.dataset.fallback;
+  if(fallback && !img.dataset.fallbackTried){
+    img.dataset.fallbackTried = "1";
+    img.src = fallback;
+    return;
+  }
+  if(fallback && reader && !reader.pageErrorToastShown){
+    reader.pageErrorToastShown = true;
+    toast("Sebahagian halaman masih tidak dapat dimuatkan. Cuba buka semula bab ini atau tukar Data Saver dalam Tetapan.");
+  }
+},true);
 let readerScrollTick = false;
 $("#readerPages").addEventListener("scroll",()=>{
   if(!reader || effectiveMode() !== "vertical" || readerScrollTick) return;
