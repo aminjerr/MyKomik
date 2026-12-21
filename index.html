@@ -129,7 +129,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
 .drop-active{outline:3px dashed var(--cyan);outline-offset:-10px}
 .hidden{display:none!important}
 
-/* MyKomik v1.3.0 Liquid Glass */
+/* MyKomik v1.4.0 Liquid Glass */
 .logo{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .logo i{background:#eaf2ff}.logo i:nth-child(2){background:var(--blue);transform:none}.logo i:nth-child(3){background:#eaf2ff}
 .brand span{color:inherit}
@@ -152,6 +152,31 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
 @media(max-width:560px){main{padding-left:16px;padding-right:16px}.page-head{align-items:flex-start}.empty{padding:28px 18px}.theme-seg button{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce){body.liquid{--surface:#0d1a2e;--surface2:#14263f;--glass:#0a1626}body.liquid .topbar,body.liquid .bottom-nav,body.liquid .empty,body.liquid .panel{backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* MyKomik v1.4.0 OPDS, queue, source store, OCR */
+.bottom-nav{grid-template-columns:repeat(4,1fr);width:min(620px,calc(100% - 24px))}
+.batch-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.batch-row .btn{min-height:52px;text-align:center}
+.chapter-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:stretch}
+.chapter-wrap .chapter{min-width:0}
+.mini-btn{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:15px;min-width:64px;min-height:52px;padding:0 10px;font-weight:850}
+.queue-list,.source-list{display:grid;gap:10px;margin-top:12px}
+.queue-item,.source-item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+.queue-item b,.source-item b{display:block;line-height:1.35}
+.queue-item .small,.source-item .small{color:var(--muted);font-size:13px;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}
+.queue-actions,.source-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.queue-actions .btn,.source-actions .btn{min-height:44px;padding:0 14px}
+.progress-line{height:7px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:11px}.progress-line i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.status-pill{display:inline-flex;margin-top:9px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:850;color:var(--muted)}
+.source-item label{display:flex;gap:11px;align-items:flex-start;cursor:pointer}.source-item input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:0 0 auto;margin-top:2px}
+.translate-panel{position:absolute;z-index:8;right:14px;top:calc(76px + env(safe-area-inset-top));width:min(390px,calc(100% - 28px));max-height:calc(100dvh - 190px);overflow:auto;background:rgba(8,18,34,.88);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:16px;backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.translate-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.translate-panel .btn{width:100%;margin-top:12px}.translate-panel .text-input{background:rgba(255,255,255,.1);color:#fff}.translate-panel select option{color:#0b1730}
+.translate-result{white-space:pre-wrap;line-height:1.6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:13px;margin-top:12px;overflow-wrap:anywhere}
+.translate-result:empty{display:none}
+.ocr-overlay{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.ocr-box{position:absolute;border:2px solid rgba(124,196,255,.95);background:rgba(47,123,255,.18);border-radius:6px}
+@media(max-width:560px){.batch-row{grid-template-columns:1fr 1fr}.chapter-wrap{grid-template-columns:minmax(0,1fr) 58px 58px}.mini-btn{min-width:58px;padding:0 6px;font-size:13px}.bottom-nav button{font-size:12px}}
 </style>
 </head>
 <body>
@@ -212,12 +237,13 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
     <div class="page-head">
       <div>
         <h1>Teroka</h1>
-        <p class="sub">Data dan bab daripada <a href="https://mangadex.org" target="_blank" rel="noopener">MangaDex</a> · Asas API: <span id="apiBaseLabel"></span></p>
+        <p class="sub" id="exploreSub">Data dan bab daripada MangaDex · Asas API: <span id="apiBaseLabel"></span></p>
       </div>
     </div>
 
+    <span class="field-label">Sumber</span><div class="chips" id="sourceChips"></div>
     <form class="toolbar" id="exploreSearchForm">
-      <label class="search"><svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg> <input id="exploreSearch" type="search" placeholder="Cari tajuk di MangaDex…" autocomplete="off"></label>
+      <label class="search"><svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg> <input id="exploreSearch" type="search" placeholder="Cari tajuk…" autocomplete="off"></label>
       <button class="btn primary" type="submit">Cari</button>
     </form>
 
@@ -249,9 +275,28 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
       <h2>Senarai bab</h2>
       <button class="btn" id="chapterSortBtn" type="button">Bab terbaru dahulu</button>
     </div>
+    <div class="batch-row">
+      <button class="btn" id="batchSaveBtn" type="button">Simpan semua bab dimuat</button>
+      <button class="btn" id="batchExportBtn" type="button">Export semua ke CBZ</button>
+    </div>
     <p class="status" id="chapterStatus" role="status"></p>
     <div class="chapter-list" id="chapterList"></div>
     <div class="load-wrap"><button class="btn hidden" id="chapterMore" type="button">Muat lagi bab</button></div>
+  </section>
+
+  <section class="view" id="view-queue">
+    <div class="page-head">
+      <div>
+        <h1>Giliran</h1>
+        <p class="sub">Simpan bab luar talian, export CBZ dan import OPDS diproses satu demi satu pada peranti ini.</p>
+      </div>
+    </div>
+    <div class="batch-row">
+      <button class="btn primary" id="queueProcessBtn" type="button">Proses giliran</button>
+      <button class="btn" id="queueClearDoneBtn" type="button">Buang yang siap</button>
+    </div>
+    <p class="status" id="queueStatus" role="status"></p>
+    <div class="queue-list" id="queueList"></div>
   </section>
 
   <section class="view" id="view-settings">
@@ -318,6 +363,64 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
       </div>
 
       <div class="panel">
+        <h2>Server OPDS</h2>
+        <p class="hint">Sambung katalog OPDS server sendiri seperti Komga atau Stump. Jika server perlukan login, guna URL katalog yang ada API key jika server kau sokong cara itu. Kata laluan tidak disimpan dalam MyKomik.</p>
+        <label class="field-label" for="opdsNameInput">Nama server</label>
+        <input class="text-input" id="opdsNameInput" autocomplete="off" placeholder="Komga rumah">
+        <label class="field-label" for="opdsUrlInput">URL katalog OPDS</label>
+        <input class="text-input" id="opdsUrlInput" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://server-kau/opds/v1.2/catalog">
+        <div class="btn-row">
+          <button class="btn primary" id="opdsSaveBtn" type="button">Simpan</button>
+          <button class="btn" id="opdsOpenBtn" type="button">Buka katalog</button>
+          <button class="btn danger" id="opdsDeleteBtn" type="button">Padam</button>
+        </div>
+        <p class="status" id="opdsStatus" role="status"></p>
+        <div class="source-list" id="opdsList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Source Store</h2>
+        <p class="hint">Tambah repo sumber versi web. Repo ialah fail index.json yang senaraikan adapter JSON deklaratif. MyKomik tidak menjalankan JavaScript pihak ketiga dalam halaman ini.</p>
+        <label class="field-label" for="sourceRepoInput">URL repo index.json</label>
+        <input class="text-input" id="sourceRepoInput" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://raw.githubusercontent.com/nama/repo/main/index.json">
+        <div class="btn-row">
+          <button class="btn primary" id="sourceRepoAddBtn" type="button">Tambah repo</button>
+          <button class="btn" id="sourceRepoRefreshBtn" type="button">Segarkan</button>
+          <button class="btn danger" id="sourceRepoClearBtn" type="button">Buang repo</button>
+        </div>
+        <p class="status" id="sourceStatus" role="status"></p>
+        <div class="source-list" id="sourceList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Terjemahan OCR</h2>
+        <p class="hint">Prototype dalam reader. OCR dibuat pada halaman semasa. Terjemahan perlukan endpoint serasi LibreTranslate yang kau kawal atau langgan. Jika endpoint kosong, MyKomik tunjuk teks OCR sahaja.</p>
+        <label class="field-label" for="translateEndpointInput">Endpoint terjemahan</label>
+        <input class="text-input" id="translateEndpointInput" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://translate.server-kau">
+        <label class="field-label" for="translateTargetSelect">Bahasa sasaran</label>
+        <select class="text-input" id="translateTargetSelect">
+          <option value="ms">Bahasa Melayu</option>
+          <option value="en">English</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
+        <label class="field-label" for="ocrLangSelect">Bahasa OCR halaman</label>
+        <select class="text-input" id="ocrLangSelect">
+          <option value="eng">English</option>
+          <option value="jpn">Japanese</option>
+          <option value="kor">Korean</option>
+          <option value="chi_sim">Chinese simplified</option>
+          <option value="chi_tra">Chinese traditional</option>
+          <option value="eng+jpn">English + Japanese</option>
+          <option value="eng+kor">English + Korean</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn primary" id="translateSaveBtn" type="button">Simpan</button>
+          <button class="btn danger" id="translateDeleteBtn" type="button">Padam endpoint</button>
+        </div>
+        <p class="status" id="translateStatus" role="status"></p>
+      </div>
+
+      <div class="panel">
         <h2>Storan</h2>
         <p class="hint" id="storageInfo">Menyemak storan browser…</p>
         <button class="btn danger" id="clearLibrary" type="button">Padam seluruh pustaka</button>
@@ -328,7 +431,7 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
         <h2>Cara Pasang</h2>
         <p class="hint"><b>Android Chrome:</b> buka menu ⋮, pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.</p>
         <p class="hint"><b>iPhone Safari:</b> ketik butang Kongsi, pilih “Tambah ke Skrin Utama”.</p>
-        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.3.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
+        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.4.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
       </div>
     </div>
   </section>
@@ -337,6 +440,7 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
 <nav class="bottom-nav" aria-label="Navigasi utama">
     <button class="active" data-view="library" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15.5 5.2l3.4 14.6M4 20h17"></path></svg>Pustaka</button>
     <button data-view="explore" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Teroka</button>
+    <button data-view="queue" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"></path></svg>Giliran</button>
     <button data-view="settings" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"></path></svg>Tetapan</button>
   </nav>
 
@@ -344,9 +448,22 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
   <div class="reader-top">
     <button class="icon-btn" id="readerBack" type="button" aria-label="Kembali">←</button>
     <div class="reader-title"><b id="readerTitle"></b><span id="readerSubtitle"></span></div>
-    <div class="page-label" id="readerPageLabel"></div>
+    <button class="btn" id="readerTranslateBtn" type="button">Terjemah</button><div class="page-label" id="readerPageLabel"></div>
   </div>
   <div class="reader-pages vertical" id="readerPages"></div>
+  <div class="ocr-overlay" id="ocrOverlay" aria-hidden="true"></div>
+  <div class="translate-panel hidden" id="translatePanel" role="dialog" aria-label="Terjemahan halaman">
+    <div class="translate-head"><b>Terjemahan halaman</b><button class="icon-btn" id="translateCloseBtn" type="button" aria-label="Tutup terjemahan">×</button></div>
+    <label class="field-label" for="translatePanelTarget">Bahasa sasaran</label>
+    <select class="text-input" id="translatePanelTarget">
+      <option value="ms">Bahasa Melayu</option>
+      <option value="en">English</option>
+      <option value="id">Bahasa Indonesia</option>
+    </select>
+    <button class="btn primary" id="translateRunBtn" type="button">OCR dan terjemah halaman ini</button>
+    <p class="status" id="translatePanelStatus" role="status"></p>
+    <div class="translate-result" id="translateResult"></div>
+  </div>
   <div class="reader-bottom">
     <div class="reader-controls">
       <button class="btn hide-small" id="prevChapterBtn" type="button">Bab ←</button>
@@ -376,13 +493,13 @@ let libraryFilter = "all";
 let libraryUrls = [];
 let exploreStarted = false;
 let exploreState = {offset:0,total:0,loading:false,query:"",sort:"popular",type:"manhwa"};
-let detailState = {manga:null,chapters:[],offset:0,total:0,loading:false,sortDesc:true};
+let detailState = {manga:null,chapters:[],offset:0,total:0,loading:false,sortDesc:true,source:"mangadex"};
 let reader = null;
 let deferredInstall = null;
 let toastTimer = null;
 
 function loadSettings(){
-  const base = {theme:"liquid",uiVersion:3,mode:"vertical",dir:"ltr",gap:0,brightness:100,exploreLang:"en",exploreType:"manhwa",proxyUrl:DEFAULT_PROXY,dataSaver:true};
+  const base = {theme:"liquid",uiVersion:4,mode:"vertical",dir:"ltr",gap:0,brightness:100,exploreLang:"en",exploreType:"manhwa",proxyUrl:DEFAULT_PROXY,dataSaver:true,opdsName:"",opdsUrl:"",sourceRepoUrl:"",enabledSources:[],activeSource:"mangadex",translateEndpoint:"",translateTarget:"ms",ocrLang:"eng"};
   try{
     const saved = JSON.parse(localStorage.getItem("mykomik-settings-v1") || "{}");
     const merged = {...base, ...saved};
@@ -850,6 +967,7 @@ function authorName(manga){
   return relationship(manga,"author")?.attributes?.name || relationship(manga,"artist")?.attributes?.name || "";
 }
 async function loadExplore(reset=true){
+  if(settings.activeSource && settings.activeSource !== "mangadex") return loadAdapterExplore(reset);
   if(exploreState.loading) return;
   exploreState.loading = true;
   if(reset){ exploreState.offset = 0; $("#exploreGrid").innerHTML = Array.from({length:12},()=>'<div class="skeleton"></div>').join(""); }
@@ -979,11 +1097,15 @@ function renderChapters(){
     const external = Boolean(a.externalUrl);
     const name = a.title || (external ? "Bab luar" : "Bab tanpa tajuk");
     const small = [chapterGroup(chapter), a.pages ? `${a.pages} halaman` : "", fmtDate(a.publishAt || a.readableAt)].filter(Boolean).join(" · ");
-    return `<button class="chapter" data-chapter-id="${chapter.id}" type="button">
-      <span class="num">Bab ${esc(a.chapter || "—")}</span>
-      <span class="grow"><span class="name">${esc(name)}</span><span class="small" style="display:block">${esc(small)}</span></span>
-      ${external ? '<span class="badge">LUAR ↗</span>' : '<span class="badge">BACA</span>'}
-    </button>`;
+    return `<div class="chapter-wrap">
+      <button class="chapter" data-chapter-id="${chapter.id}" type="button">
+        <span class="num">Bab ${esc(a.chapter || "—")}</span>
+        <span class="grow"><span class="name">${esc(name)}</span><span class="small" style="display:block">${esc(small)}</span></span>
+        ${external ? '<span class="badge">LUAR ↗</span>' : '<span class="badge">BACA</span>'}
+      </button>
+      <button class="mini-btn" data-save-chapter="${chapter.id}" type="button" ${external ? "disabled" : ""}>Simpan</button>
+      <button class="mini-btn" data-export-chapter="${chapter.id}" type="button" ${external ? "disabled" : ""}>CBZ</button>
+    </div>`;
   }).join("");
   $$("[data-chapter-id]", $("#chapterList")).forEach(btn=>{
     btn.addEventListener("click",()=>{
@@ -991,6 +1113,14 @@ function renderChapters(){
       if(chapter) readOnlineChapter(chapter);
     });
   });
+  $$("[data-save-chapter]", $("#chapterList")).forEach(btn=>btn.addEventListener("click",()=>{
+    const chapter = detailState.chapters.find(c=>c.id===btn.dataset.saveChapter);
+    if(chapter) queueMangaDexChapter(chapter,"save");
+  }));
+  $$("[data-export-chapter]", $("#chapterList")).forEach(btn=>btn.addEventListener("click",()=>{
+    const chapter = detailState.chapters.find(c=>c.id===btn.dataset.exportChapter);
+    if(chapter) queueMangaDexChapter(chapter,"export");
+  }));
 }
 function onlineProgress(){
   try{ return JSON.parse(localStorage.getItem("mykomik-online-progress") || "{}"); }catch{ return {}; }
@@ -1262,7 +1392,8 @@ function showView(name){
   $$(".bottom-nav button").forEach(btn=>btn.classList.toggle("active", btn.dataset.view === name || (name === "detail" && btn.dataset.view === "explore")));
   window.scrollTo({top:0,behavior:"instant"});
   if(name === "explore" && !exploreStarted){ exploreStarted = true; loadExplore(true); }
-  if(name === "settings") updateStorageInfo();
+  if(name === "queue") renderQueue();
+  if(name === "settings"){ updateStorageInfo(); syncAllInOneSettings(); renderSourceStore(); }
 }
 $$(".bottom-nav button").forEach(btn=>btn.addEventListener("click",()=>showView(btn.dataset.view)));
 $("#detailBack").addEventListener("click",()=>showView("explore"));
@@ -1296,8 +1427,13 @@ $$("#exploreLangs .chip").forEach(chip=>chip.addEventListener("click",()=>{
   settings.exploreLang = chip.dataset.lang; saveSettings(); applySettings(false); loadExplore(true);
 }));
 $("#exploreMore").addEventListener("click",()=>loadExplore(false));
-$("#chapterMore").addEventListener("click",()=>loadChapters(false));
+$("#chapterMore").addEventListener("click",()=>{ if(detailState.source !== "adapter") loadChapters(false); });
 $("#chapterSortBtn").addEventListener("click",()=>{
+  if(detailState.source === "adapter"){
+    adapterState.chapters.reverse(); renderAdapterChapters();
+    $("#chapterSortBtn").textContent = $("#chapterSortBtn").textContent.includes("terbaru") ? "Bab terawal dahulu" : "Bab terbaru dahulu";
+    return;
+  }
   detailState.sortDesc = !detailState.sortDesc;
   $("#chapterSortBtn").textContent = detailState.sortDesc ? "Bab terbaru dahulu" : "Bab terawal dahulu";
   loadChapters(true);
@@ -1313,6 +1449,716 @@ $$("#settingsLangSeg button").forEach(btn=>btn.addEventListener("click",()=>{
 $("#gapRange").addEventListener("input",e=>{ settings.gap=Number(e.target.value); saveSettings(); applySettings(false); });
 $("#brightnessRange").addEventListener("input",e=>{ settings.brightness=Number(e.target.value); saveSettings(); applySettings(false); });
 $("#dataSaverToggle").addEventListener("click",()=>{ settings.dataSaver=!settings.dataSaver; saveSettings(); applySettings(false); });
+
+/* ---------- MyKomik v1.4.0: OPDS, queue, Source Store, OCR ---------- */
+let queueJobs = loadJsonLocal("mykomik-queue-v1", []);
+let queueRunning = false;
+let sourceStore = loadJsonLocal("mykomik-sources-v1", {repos:[],sources:[]});
+let adapterState = {items:[],detail:null,chapters:[],source:null};
+let opdsState = {url:"",entries:[]};
+queueJobs.forEach(job=>{ if(job.status === "running") job.status = "waiting"; });
+
+function loadJsonLocal(key, fallback){
+  try{ return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; }catch{ return fallback; }
+}
+function saveQueue(){ localStorage.setItem("mykomik-queue-v1", JSON.stringify(queueJobs)); }
+function saveSourceStore(){ localStorage.setItem("mykomik-sources-v1", JSON.stringify(sourceStore)); }
+function safeFileName(name){
+  return String(name || "MyKomik").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim().slice(0,120) || "MyKomik";
+}
+function extFromType(type, fallback="jpg"){
+  const map={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","image/avif":"avif","image/bmp":"bmp"};
+  return map[String(type || "").split(";")[0]] || fallback;
+}
+function resolveUrl(value, base){
+  try{ return new URL(String(value || ""), base || location.href).toString(); }catch{ return String(value || ""); }
+}
+async function fetchExternal(url, options={}){
+  try{
+    const response = await fetch(url, options);
+    if(response.ok) return response;
+    if(!settings.proxyUrl) return response;
+  }catch(error){
+    if(!settings.proxyUrl) throw error;
+  }
+  if(settings.proxyUrl){
+    const proxied = `${settings.proxyUrl.replace(/\/+$/,"")}/fetch?url=${encodeURIComponent(url)}`;
+    return fetch(proxied, options);
+  }
+  throw new Error("Sambungan gagal");
+}
+async function fetchExternalText(url){
+  const response = await fetchExternal(url,{headers:{Accept:"application/atom+xml, application/xml, text/xml, application/json, text/plain, */*"}});
+  if(!response.ok) throw new Error(`HTTP ${response.status} semasa ambil ${url}`);
+  return response.text();
+}
+async function fetchExternalJson(url){
+  const response = await fetchExternal(url,{headers:{Accept:"application/json, */*"}});
+  if(!response.ok) throw new Error(`HTTP ${response.status} semasa ambil ${url}`);
+  return response.json();
+}
+async function fetchExternalBlob(url){
+  const response = await fetchExternal(url,{headers:{Accept:"image/*, application/octet-stream, */*"}});
+  if(!response.ok) throw new Error(`HTTP ${response.status} semasa ambil fail`);
+  return response.blob();
+}
+function downloadBlob(blob, fileName){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+const CRC_TABLE = (()=>{ const table=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c & 1 ? 0xedb88320 ^ (c>>>1) : c>>>1; table[n]=c>>>0; } return table; })();
+function crc32(bytes){
+  let crc = 0xffffffff;
+  for(let i=0;i<bytes.length;i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc>>>8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+async function zipStore(files){
+  const encoder = new TextEncoder();
+  const chunks = []; const central = []; let offset = 0;
+  for(const file of files){
+    const nameBytes = encoder.encode(file.name);
+    const data = new Uint8Array(await file.blob.arrayBuffer());
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true); local.setUint16(4,20,true); local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true); local.setUint16(10,0,true); local.setUint16(12,0x21,true);
+    local.setUint32(14,crc,true); local.setUint32(18,data.length,true); local.setUint32(22,data.length,true);
+    local.setUint16(26,nameBytes.length,true); local.setUint16(28,0,true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true); cen.setUint16(8,0x0800,true);
+    cen.setUint16(10,0,true); cen.setUint16(12,0,true); cen.setUint16(14,0x21,true);
+    cen.setUint32(16,crc,true); cen.setUint32(20,data.length,true); cen.setUint32(24,data.length,true);
+    cen.setUint16(28,nameBytes.length,true); cen.setUint32(42,offset,true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const centralSize = central.reduce((sum,part)=>sum+part.length,0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,centralSize,true); end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:"application/vnd.comicbook+zip"});
+}
+async function makeChapterCbz(title, pageBlobs){
+  const files = pageBlobs.map((blob,i)=>({name:`${String(i+1).padStart(4,"0")}.${extFromType(blob.type)}`,blob}));
+  const info = `<?xml version="1.0" encoding="UTF-8"?>\n<ComicInfo><Title>${esc(title)}</Title><PageCount>${pageBlobs.length}</PageCount></ComicInfo>`;
+  files.push({name:"ComicInfo.xml",blob:new Blob([info],{type:"application/xml"})});
+  return zipStore(files);
+}
+async function saveCbzToLibrary(title, cbzBlob, pageCount, sourceLabel){
+  const parsed = await parseComicFile(new File([cbzBlob],`${safeFileName(title)}.cbz`,{type:cbzBlob.type}));
+  const record = {
+    id:newId(), kind:"archive", title, fileName:`${safeFileName(title)}.cbz`, format:"CBZ",
+    pageCount:pageCount || parsed.pages.length, size:cbzBlob.size, addedAt:Date.now(), lastReadAt:0,
+    currentPage:0, finished:false, coverBlob:await makeCover(parsed.pages[0]), fileBlob:cbzBlob,
+    sourceLabel:sourceLabel || ""
+  };
+  await dbPut(record);
+  await loadLibrary(); updateStorageInfo();
+  return record;
+}
+function queueStatusLabel(job){
+  return {waiting:"Menunggu",running:"Sedang proses",done:"Siap",error:"Gagal"}[job.status] || job.status;
+}
+function renderQueue(){
+  const box = $("#queueList"); if(!box) return;
+  const status = $("#queueStatus");
+  const waiting = queueJobs.filter(j=>j.status==="waiting").length;
+  const running = queueJobs.filter(j=>j.status==="running").length;
+  const done = queueJobs.filter(j=>j.status==="done").length;
+  const failed = queueJobs.filter(j=>j.status==="error").length;
+  status.textContent = queueJobs.length ? `${waiting} menunggu · ${running} sedang proses · ${done} siap · ${failed} gagal` : "Giliran kosong. Pergi Teroka, buka tajuk, kemudian tekan Simpan atau CBZ pada bab.";
+  box.innerHTML = queueJobs.map(job=>`<div class="queue-item">
+    <b>${esc(job.title)}</b>
+    <div class="small">${esc(job.subtitle || "")}</div>
+    <span class="status-pill">${esc(queueStatusLabel(job))}${job.progressLabel ? " · " + esc(job.progressLabel) : ""}</span>
+    ${job.status==="running" ? `<div class="progress-line"><i style="width:${Math.max(0,Math.min(100,job.progress || 0))}%"></i></div>` : ""}
+    ${job.error ? `<div class="small">${esc(job.error)}</div>` : ""}
+    <div class="queue-actions">
+      ${job.status==="error" ? `<button class="btn" data-queue-retry="${job.id}" type="button">Cuba lagi</button>` : ""}
+      ${job.status!=="running" ? `<button class="btn danger" data-queue-remove="${job.id}" type="button">Buang</button>` : ""}
+    </div>
+  </div>`).join("");
+  $$("[data-queue-remove]",box).forEach(btn=>btn.addEventListener("click",()=>{
+    queueJobs = queueJobs.filter(j=>j.id!==btn.dataset.queueRemove); saveQueue(); renderQueue();
+  }));
+  $$("[data-queue-retry]",box).forEach(btn=>btn.addEventListener("click",()=>{
+    const job = queueJobs.find(j=>j.id===btn.dataset.queueRetry);
+    if(job){ job.status="waiting"; job.error=""; job.progress=0; job.progressLabel=""; saveQueue(); renderQueue(); processQueue(); }
+  }));
+}
+function addQueueJobs(jobs){
+  const fresh = jobs.filter(Boolean).map(job=>({id:newId(),status:"waiting",progress:0,progressLabel:"",error:"",createdAt:Date.now(),...job}));
+  if(!fresh.length) return 0;
+  queueJobs.push(...fresh); saveQueue(); renderQueue();
+  toast(`${fresh.length} tugasan ditambah ke Giliran.`);
+  processQueue();
+  return fresh.length;
+}
+function queueMangaDexChapter(chapter, mode){
+  const a = chapter.attributes || {};
+  if(a.externalUrl){ toast("Bab luar tidak boleh disimpan dari MyKomik."); return; }
+  const mangaName = detailState.manga ? mangaTitle(detailState.manga) : "MangaDex";
+  const label = `Bab ${a.chapter || "—"}${a.title ? " · " + a.title : ""}`;
+  addQueueJobs([{
+    type:mode === "export" ? "mangadex-export" : "mangadex-save",
+    title:`${mangaName} ${label}`,
+    subtitle:mode === "export" ? "Export CBZ dari MangaDex" : "Simpan luar talian dari MangaDex",
+    chapterId:chapter.id, mangaTitle:mangaName, chapterLabel:label
+  }]);
+}
+async function fetchMangaDexChapterBlobs(job){
+  const data = await apiFetch(`/at-home/server/${job.chapterId}`, {forcePort443:"true"});
+  const files = settings.dataSaver ? data.chapter?.dataSaver : data.chapter?.data;
+  const folder = settings.dataSaver ? "data-saver" : "data";
+  if(!data.baseUrl || !data.chapter?.hash || !files?.length) throw new Error("Pelayan halaman MangaDex tidak memberi senarai halaman.");
+  const blobs = [];
+  for(let i=0;i<files.length;i++){
+    job.progress = Math.round((i/files.length)*100);
+    job.progressLabel = `Halaman ${i+1} / ${files.length}`;
+    saveQueue(); renderQueue();
+    const primary = settings.proxyUrl ? `${apiBase()}/page/${job.chapterId}/${folder}/${i}` : `${data.baseUrl}/${folder}/${data.chapter.hash}/${files[i]}`;
+    try{ blobs.push(await fetchExternalBlob(primary)); }
+    catch{ blobs.push(await fetchExternalBlob(`https://uploads.mangadex.org/${folder}/${data.chapter.hash}/${files[i]}`)); }
+  }
+  return blobs;
+}
+async function runQueueJob(job){
+  if(job.type === "mangadex-save" || job.type === "mangadex-export"){
+    const blobs = await fetchMangaDexChapterBlobs(job);
+    job.progressLabel = "Membina CBZ"; job.progress = 96; saveQueue(); renderQueue();
+    const cbz = await makeChapterCbz(job.title, blobs);
+    if(job.type === "mangadex-export") downloadBlob(cbz, `${safeFileName(job.title)}.cbz`);
+    else await saveCbzToLibrary(job.title, cbz, blobs.length, "MangaDex");
+    return;
+  }
+  if(job.type === "adapter-save" || job.type === "adapter-export"){
+    const source = sourceStore.sources.find(s=>s.id===job.sourceId);
+    if(!source) throw new Error("Sumber adapter tidak dijumpai. Segarkan Source Store dahulu.");
+    const pages = await fetchAdapterPages(source, job.mangaId, job.chapterId);
+    const blobs = [];
+    for(let i=0;i<pages.length;i++){
+      job.progress = Math.round((i/pages.length)*100);
+      job.progressLabel = `Halaman ${i+1} / ${pages.length}`;
+      saveQueue(); renderQueue();
+      blobs.push(await fetchExternalBlob(pages[i]));
+    }
+    job.progressLabel = "Membina CBZ"; job.progress = 96; saveQueue(); renderQueue();
+    const cbz = await makeChapterCbz(job.title, blobs);
+    if(job.type === "adapter-export") downloadBlob(cbz, `${safeFileName(job.title)}.cbz`);
+    else await saveCbzToLibrary(job.title, cbz, blobs.length, source.name);
+    return;
+  }
+  if(job.type === "opds-import"){
+    job.progressLabel = "Memuat turun dari OPDS"; job.progress = 35; saveQueue(); renderQueue();
+    const blob = await fetchExternalBlob(job.url);
+    const file = new File([blob], job.fileName || `${safeFileName(job.title)}.cbz`, {type:blob.type || "application/octet-stream"});
+    await importFiles([file]);
+    return;
+  }
+  throw new Error("Jenis tugasan tidak dikenali.");
+}
+async function processQueue(){
+  if(queueRunning) return;
+  queueRunning = true;
+  try{
+    while(true){
+      const job = queueJobs.find(j=>j.status==="waiting");
+      if(!job) break;
+      job.status = "running"; job.error = ""; job.progress = 0; job.progressLabel = "Bermula";
+      saveQueue(); renderQueue();
+      try{
+        await runQueueJob(job);
+        job.status = "done"; job.progress = 100; job.progressLabel = "Siap";
+      }catch(error){
+        console.error(error);
+        job.status = "error"; job.error = error.message || String(error); job.progressLabel = "";
+      }
+      saveQueue(); renderQueue();
+    }
+  }finally{
+    queueRunning = false; renderQueue();
+  }
+}
+/* OPDS */
+function opdsLink(entry, predicate){
+  return [...entry.getElementsByTagName("link")].find(link=>predicate(link.getAttribute("rel") || "", link.getAttribute("type") || "", link.getAttribute("href") || ""));
+}
+function parseOpds(xmlText, baseUrl){
+  const doc = new DOMParser().parseFromString(xmlText,"application/xml");
+  if(doc.querySelector("parsererror")) throw new Error("Katalog OPDS bukan XML yang sah.");
+  return [...doc.getElementsByTagName("entry")].map(entry=>{
+    const title = entry.getElementsByTagName("title")[0]?.textContent?.trim() || "Tanpa tajuk";
+    const summary = entry.getElementsByTagName("summary")[0]?.textContent?.trim() || entry.getElementsByTagName("content")[0]?.textContent?.trim() || "";
+    const author = entry.getElementsByTagName("author")[0]?.getElementsByTagName("name")[0]?.textContent?.trim() || "";
+    const nav = opdsLink(entry,(rel,type)=>type.includes("atom+xml") && !rel.includes("acquisition"));
+    const acquisition = opdsLink(entry,(rel,type,href)=>rel.includes("acquisition") || /\.(cbz|zip|epub|pdf)(\?|$)/i.test(href) || /comicbook|epub|pdf|zip/i.test(type));
+    const image = opdsLink(entry,(rel,type)=>rel.includes("image") || type.startsWith("image/"));
+    return {
+      title, summary, author,
+      navUrl:nav ? resolveUrl(nav.getAttribute("href"),baseUrl) : "",
+      downloadUrl:acquisition ? resolveUrl(acquisition.getAttribute("href"),baseUrl) : "",
+      downloadType:acquisition?.getAttribute("type") || "",
+      coverUrl:image ? resolveUrl(image.getAttribute("href"),baseUrl) : ""
+    };
+  });
+}
+function opdsFileName(entry){
+  const fromUrl = extOf(new URL(entry.downloadUrl).pathname);
+  const ext = ["cbz","zip","epub","pdf"].includes(fromUrl) ? fromUrl : /pdf/i.test(entry.downloadType) ? "pdf" : /epub/i.test(entry.downloadType) ? "epub" : "cbz";
+  return `${safeFileName(entry.title)}.${ext}`;
+}
+function renderOpds(){
+  const box = $("#opdsList"); if(!box) return;
+  box.innerHTML = opdsState.entries.map((entry,i)=>`<div class="source-item">
+    <b>${esc(entry.title)}</b>
+    <div class="small">${esc([entry.author, entry.summary].filter(Boolean).join(" · ").slice(0,260))}</div>
+    <div class="source-actions">
+      ${entry.navUrl ? `<button class="btn" data-opds-open="${i}" type="button">Buka</button>` : ""}
+      ${entry.downloadUrl ? `<button class="btn primary" data-opds-import="${i}" type="button">Import ke pustaka</button>` : ""}
+    </div>
+  </div>`).join("");
+  $$("[data-opds-open]",box).forEach(btn=>btn.addEventListener("click",()=>openOpdsCatalog(opdsState.entries[Number(btn.dataset.opdsOpen)].navUrl)));
+  $$("[data-opds-import]",box).forEach(btn=>btn.addEventListener("click",()=>{
+    const entry = opdsState.entries[Number(btn.dataset.opdsImport)];
+    addQueueJobs([{type:"opds-import",title:entry.title,subtitle:`Import OPDS · ${settings.opdsName || "Server OPDS"}`,url:entry.downloadUrl,fileName:opdsFileName(entry)}]);
+    showView("queue");
+  }));
+}
+async function openOpdsCatalog(url){
+  const status = $("#opdsStatus");
+  const target = String(url || settings.opdsUrl || "").trim();
+  if(!target){ status.className="status error"; status.textContent="Masukkan URL katalog OPDS dahulu."; return; }
+  status.className="status"; status.textContent="Membuka katalog OPDS…";
+  try{
+    const xml = await fetchExternalText(target);
+    opdsState = {url:target,entries:parseOpds(xml,target)};
+    renderOpds();
+    status.className="status ok";
+    status.textContent = opdsState.entries.length ? `${opdsState.entries.length} item dalam katalog ini.` : "Katalog dibuka tetapi tiada entry dijumpai.";
+  }catch(error){
+    console.error(error);
+    status.className="status error";
+    status.textContent = `OPDS gagal dibuka: ${error.message || error}. Jika CORS disekat, deploy cloudflare-worker.js v1.4.0 dan pastikan URL proksi dalam Sumber Online betul.`;
+  }
+}
+/* Source Store */
+function getPath(obj, path){
+  if(!path) return obj;
+  return String(path).split(".").filter(Boolean).reduce((value,key)=>value == null ? undefined : value[key], obj);
+}
+function firstArray(value){
+  if(Array.isArray(value)) return value;
+  if(value && typeof value === "object") return Object.values(value);
+  return [];
+}
+function adapterMap(source){ return source.map || {}; }
+function validateAdapter(raw, repoUrl){
+  if(!raw || typeof raw !== "object") return null;
+  const endpoints = raw.endpoints || {};
+  if(!raw.id || !raw.name || !raw.baseUrl || !(endpoints.search || endpoints.popular) || !endpoints.chapters || !endpoints.pages) return null;
+  return {
+    id:String(raw.id), name:String(raw.name), lang:String(raw.lang || ""), version:String(raw.version || ""),
+    baseUrl:String(raw.baseUrl).replace(/\/+$/,""), endpoints, map:raw.map || {}, repoUrl
+  };
+}
+function enabledAdapters(){
+  const enabled = new Set(settings.enabledSources || []);
+  return sourceStore.sources.filter(source=>enabled.has(source.id));
+}
+function renderSourceChips(){
+  const box = $("#sourceChips"); if(!box) return;
+  const sources = [{id:"mangadex",name:"MangaDex"},...enabledAdapters()];
+  if(!sources.some(s=>s.id===settings.activeSource)) settings.activeSource = "mangadex";
+  box.innerHTML = sources.map(source=>`<button class="chip ${settings.activeSource===source.id ? "active" : ""}" data-source-chip="${esc(source.id)}" type="button">${esc(source.name)}</button>`).join("");
+  $$("[data-source-chip]",box).forEach(btn=>btn.addEventListener("click",()=>{
+    settings.activeSource = btn.dataset.sourceChip; saveSettings();
+    exploreStarted = true; exploreState.query = $("#exploreSearch").value.trim();
+    renderSourceChips(); updateExploreSourceUi(); loadExplore(true);
+  }));
+  updateExploreSourceUi();
+}
+function updateExploreSourceUi(){
+  const adapter = enabledAdapters().find(s=>s.id===settings.activeSource);
+  const sub = $("#exploreSub");
+  if(sub) sub.innerHTML = adapter ? `Data dan bab daripada ${esc(adapter.name)}${adapter.lang ? " · " + esc(adapter.lang.toUpperCase()) : ""} · ${esc(adapter.baseUrl)}` : `Data dan bab daripada MangaDex · Asas API: <span id="apiBaseLabel">${esc(apiBase())}</span>`;
+  $("#exploreSearch").placeholder = adapter ? `Cari tajuk di ${adapter.name}…` : "Cari tajuk di MangaDex…";
+  $("#exploreTypes").style.display = adapter ? "none" : "";
+  $("#exploreLangs").style.display = adapter ? "none" : "";
+}
+function renderSourceStore(){
+  const box = $("#sourceList"); if(!box) return;
+  const enabled = new Set(settings.enabledSources || []);
+  const builtIn = `<div class="source-item"><label><input type="checkbox" checked disabled><span><b>MangaDex</b><span class="small" style="display:block">Sumber terbina dalam · proksi Worker MyKomik</span></span></label></div>`;
+  box.innerHTML = builtIn + sourceStore.sources.map(source=>`<div class="source-item">
+    <label><input type="checkbox" data-source-enabled="${esc(source.id)}" ${enabled.has(source.id) ? "checked" : ""}>
+    <span><b>${esc(source.name)}${source.lang ? " · " + esc(source.lang.toUpperCase()) : ""}</b>
+    <span class="small" style="display:block">${esc(source.baseUrl)}${source.version ? " · v" + esc(source.version) : ""}<br>Repo: ${esc(source.repoUrl || "")}</span></span></label>
+  </div>`).join("");
+  $$("[data-source-enabled]",box).forEach(input=>input.addEventListener("change",()=>{
+    const set = new Set(settings.enabledSources || []);
+    if(input.checked) set.add(input.dataset.sourceEnabled); else set.delete(input.dataset.sourceEnabled);
+    settings.enabledSources = [...set];
+    if(!input.checked && settings.activeSource === input.dataset.sourceEnabled) settings.activeSource = "mangadex";
+    saveSettings(); renderSourceChips();
+  }));
+  renderSourceChips();
+}
+async function addSourceRepo(url, refresh=false){
+  const status = $("#sourceStatus");
+  const repoUrl = String(url || "").trim();
+  if(!repoUrl){ status.className="status error"; status.textContent="Masukkan URL repo index.json dahulu."; return; }
+  status.className="status"; status.textContent = refresh ? "Segarkan repo sumber…" : "Menambah repo sumber…";
+  try{
+    const data = await fetchExternalJson(repoUrl);
+    const rawSources = Array.isArray(data) ? data : data.sources || data.adapters || [];
+    const adapters = rawSources.map(raw=>validateAdapter(raw,repoUrl)).filter(Boolean);
+    if(!adapters.length) throw new Error("Repo tidak ada adapter sah. Adapter perlukan id, name, baseUrl, endpoints search atau popular, chapters dan pages.");
+    if(!sourceStore.repos.includes(repoUrl)) sourceStore.repos.push(repoUrl);
+    const byId = new Map(sourceStore.sources.map(s=>[s.id,s]));
+    adapters.forEach(adapter=>byId.set(adapter.id,adapter));
+    sourceStore.sources = [...byId.values()];
+    const enabled = new Set(settings.enabledSources || []);
+    adapters.forEach(adapter=>enabled.add(adapter.id));
+    settings.enabledSources = [...enabled]; settings.sourceRepoUrl = repoUrl;
+    saveSettings(); saveSourceStore(); renderSourceStore();
+    status.className="status ok";
+    status.textContent = `${adapters.length} sumber ditambah dan dihidupkan. Pilih sumber dalam tab Teroka.`;
+  }catch(error){
+    console.error(error);
+    status.className="status error";
+    status.textContent = `Repo gagal ditambah: ${error.message || error}`;
+  }
+}
+function adapterUrl(source, template, values={}){
+  let url = String(template || "");
+  const all = {base:source.baseUrl,page:1,query:"",id:"",chapterId:"",lang:source.lang || settings.exploreLang,...values};
+  Object.entries(all).forEach(([key,value])=>{ url = url.replaceAll(`{${key}}`, encodeURIComponent(String(value ?? ""))); });
+  return resolveUrl(url, source.baseUrl + "/");
+}
+async function adapterFetch(source, template, values){
+  return fetchExternalJson(adapterUrl(source,template,values));
+}
+function adapterItems(source, data, kind){
+  const map = adapterMap(source);
+  const path = kind === "chapters" ? map.chapterItems : kind === "pages" ? map.pageItems : map.items;
+  const fallback = data?.data || data?.items || data?.results || data?.chapters || data?.pages || data;
+  return firstArray(path ? getPath(data,path) : fallback);
+}
+function normalizeAdapterManga(source, item){
+  const map = adapterMap(source);
+  const id = getPath(item,map.id || "id") ?? item.id ?? item.slug ?? item.url;
+  const title = getPath(item,map.title || "title") ?? item.title ?? item.name ?? "Tanpa tajuk";
+  const cover = getPath(item,map.cover || "cover") ?? item.cover ?? item.coverUrl ?? item.image ?? "";
+  const desc = getPath(item,map.description || "description") ?? item.description ?? item.summary ?? "";
+  return {id:String(id),title:String(title),cover:cover ? resolveUrl(cover,source.baseUrl + "/") : "",description:String(desc || ""),raw:item};
+}
+async function loadAdapterExplore(reset=true){
+  const source = enabledAdapters().find(s=>s.id===settings.activeSource);
+  if(!source){ settings.activeSource="mangadex"; saveSettings(); return loadExplore(reset); }
+  if(exploreState.loading) return;
+  exploreState.loading = true;
+  const status = $("#exploreStatus");
+  status.className="status"; status.textContent=`Memuatkan senarai dari ${source.name}…`;
+  $("#exploreMore").classList.add("hidden");
+  if(reset) $("#exploreGrid").innerHTML = Array.from({length:12},()=>'<div class="skeleton"></div>').join("");
+  try{
+    const template = exploreState.query ? source.endpoints.search : exploreState.sort === "latest" && source.endpoints.latest ? source.endpoints.latest : source.endpoints.popular || source.endpoints.search;
+    if(!template) throw new Error("Adapter ini tiada endpoint untuk senarai ini.");
+    const data = await adapterFetch(source,template,{query:exploreState.query,page:1});
+    const items = adapterItems(source,data,"manga").map(item=>normalizeAdapterManga(source,item)).filter(item=>item.id && item.id !== "undefined");
+    adapterState.items = items; adapterState.source = source;
+    $("#exploreGrid").innerHTML = items.map(item=>`<button class="card" data-adapter-manga-id="${esc(item.id)}" type="button">
+      <div class="cover">${item.cover ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(item.cover)}" alt="">` : esc(item.title.slice(0,1))}</div>
+      <div class="meta"><div class="title">${esc(item.title)}</div><div class="small">${esc(source.name)}</div></div>
+    </button>`).join("");
+    $$("[data-adapter-manga-id]",$("#exploreGrid")).forEach(btn=>btn.addEventListener("click",()=>openAdapterDetail(btn.dataset.adapterMangaId)));
+    status.textContent = items.length ? `${items.length} tajuk dari ${source.name}.` : `Tiada tajuk dijumpai di ${source.name}.`;
+  }catch(error){
+    console.error(error);
+    $("#exploreGrid").innerHTML = "";
+    status.className="status error";
+    status.textContent = `${source.name} tidak dapat dimuatkan: ${error.message || error}. Semak adapter repo dan proksi Worker.`;
+  }finally{ exploreState.loading=false; }
+}
+function normalizeAdapterChapter(source,item){
+  const map = adapterMap(source);
+  const id = getPath(item,map.chapterId || "id") ?? item.id ?? item.slug ?? item.url;
+  const number = getPath(item,map.chapterNumber || "number") ?? item.number ?? item.chapter ?? "";
+  const title = getPath(item,map.chapterTitle || "title") ?? item.title ?? item.name ?? "";
+  return {id:String(id),number:String(number ?? ""),title:String(title || ""),raw:item};
+}
+async function openAdapterDetail(id){
+  const source = enabledAdapters().find(s=>s.id===settings.activeSource);
+  if(!source) return;
+  showView("detail");
+  detailState = {manga:null,chapters:[],offset:0,total:0,loading:false,sortDesc:true,source:"adapter"};
+  $("#detailContent").innerHTML = `<p class="status">Memuatkan maklumat tajuk…</p>`;
+  $("#chapterList").innerHTML = ""; $("#chapterStatus").textContent = ""; $("#chapterMore").classList.add("hidden");
+  let item = adapterState.items.find(entry=>entry.id===String(id)) || {id:String(id),title:"Tanpa tajuk",cover:"",description:""};
+  try{
+    if(source.endpoints.details){
+      const data = await adapterFetch(source,source.endpoints.details,{id});
+      const detailRaw = getPath(data,adapterMap(source).details) || data.data || data;
+      item = {...item,...normalizeAdapterManga(source,detailRaw),id:String(id)};
+    }
+    adapterState.detail = item; adapterState.source = source;
+    $("#detailContent").innerHTML = `<div class="detail-hero">
+      ${item.cover ? `<img referrerpolicy="no-referrer" src="${esc(item.cover)}" alt="">` : `<div class="cover" style="width:150px;aspect-ratio:3/4;border-radius:20px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">${esc(item.title.slice(0,1))}</div>`}
+      <div><h1>${esc(item.title)}</h1><p class="sub">${esc(source.name)}${source.lang ? " · " + esc(source.lang.toUpperCase()) : ""}</p>
+      <p class="desc">${esc(item.description || "Tiada sinopsis untuk tajuk ini.")}</p></div>
+    </div>`;
+    $("#chapterStatus").textContent = "Memuatkan senarai bab…";
+    const chapterData = await adapterFetch(source,source.endpoints.chapters,{id});
+    adapterState.chapters = adapterItems(source,chapterData,"chapters").map(ch=>normalizeAdapterChapter(source,ch)).filter(ch=>ch.id && ch.id !== "undefined");
+    renderAdapterChapters();
+    $("#chapterStatus").textContent = adapterState.chapters.length ? `${adapterState.chapters.length} bab dari ${source.name}.` : "Tiada bab dijumpai untuk tajuk ini.";
+  }catch(error){
+    console.error(error);
+    $("#detailContent").innerHTML = `<p class="status error">Tidak dapat muatkan tajuk: ${esc(error.message || error)}</p>`;
+    $("#chapterStatus").textContent = "";
+  }
+}
+function adapterChapterLabel(chapter){ return `Bab ${chapter.number || "—"}${chapter.title ? " · " + chapter.title : ""}`; }
+function queueAdapterChapter(chapter,mode){
+  const source = adapterState.source; const item = adapterState.detail;
+  if(!source || !item) return;
+  const label = adapterChapterLabel(chapter);
+  addQueueJobs([{
+    type:mode === "export" ? "adapter-export" : "adapter-save",
+    title:`${item.title} ${label}`,
+    subtitle:mode === "export" ? `Export CBZ dari ${source.name}` : `Simpan luar talian dari ${source.name}`,
+    sourceId:source.id,mangaId:item.id,chapterId:chapter.id
+  }]);
+}
+function renderAdapterChapters(){
+  $("#chapterList").innerHTML = adapterState.chapters.map(chapter=>`<div class="chapter-wrap">
+    <button class="chapter" data-adapter-chapter-id="${esc(chapter.id)}" type="button">
+      <span class="num">Bab ${esc(chapter.number || "—")}</span>
+      <span class="grow"><span class="name">${esc(chapter.title || "Bab tanpa tajuk")}</span><span class="small" style="display:block">${esc(adapterState.source?.name || "Sumber")}</span></span>
+      <span class="badge">BACA</span>
+    </button>
+    <button class="mini-btn" data-adapter-save="${esc(chapter.id)}" type="button">Simpan</button>
+    <button class="mini-btn" data-adapter-export="${esc(chapter.id)}" type="button">CBZ</button>
+  </div>`).join("");
+  $$("[data-adapter-chapter-id]",$("#chapterList")).forEach(btn=>btn.addEventListener("click",()=>{
+    const chapter = adapterState.chapters.find(c=>c.id===btn.dataset.adapterChapterId);
+    if(chapter) readAdapterChapter(chapter);
+  }));
+  $$("[data-adapter-save]",$("#chapterList")).forEach(btn=>btn.addEventListener("click",()=>{
+    const chapter = adapterState.chapters.find(c=>c.id===btn.dataset.adapterSave);
+    if(chapter) queueAdapterChapter(chapter,"save");
+  }));
+  $$("[data-adapter-export]",$("#chapterList")).forEach(btn=>btn.addEventListener("click",()=>{
+    const chapter = adapterState.chapters.find(c=>c.id===btn.dataset.adapterExport);
+    if(chapter) queueAdapterChapter(chapter,"export");
+  }));
+}
+async function fetchAdapterPages(source,mangaId,chapterId){
+  const data = await adapterFetch(source,source.endpoints.pages,{id:mangaId,chapterId});
+  const map = adapterMap(source);
+  const items = adapterItems(source,data,"pages");
+  const pages = items.map(item=>{
+    if(typeof item === "string") return resolveUrl(item,source.baseUrl + "/");
+    const value = getPath(item,map.pageUrl || "url") ?? item.url ?? item.src ?? item.image ?? item.page;
+    return value ? resolveUrl(value,source.baseUrl + "/") : "";
+  }).filter(Boolean);
+  if(!pages.length) throw new Error("Adapter tidak memberi senarai halaman.");
+  return pages;
+}
+async function readAdapterChapter(chapter){
+  const source = adapterState.source; const item = adapterState.detail;
+  if(!source || !item) return;
+  toast("Memuatkan halaman bab…");
+  try{
+    const pages = await fetchAdapterPages(source,item.id,chapter.id);
+    const ordered = [...adapterState.chapters].reverse();
+    const pos = ordered.findIndex(c=>c.id===chapter.id);
+    const prev = pos > 0 ? ordered[pos-1] : null;
+    const next = pos >= 0 && pos < ordered.length-1 ? ordered[pos+1] : null;
+    openReader({
+      title:item.title,subtitle:`${adapterChapterLabel(chapter)} · ${source.name}`,pages,index:0,
+      onPrevChapter:prev ? ()=>readAdapterChapter(prev) : null,
+      onNextChapter:next ? ()=>readAdapterChapter(next) : null
+    });
+  }catch(error){
+    console.error(error); toast(`Bab tidak dapat dibuka: ${error.message || error}`);
+  }
+}
+/* Translator OCR */
+let tesseractLoading = null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(tesseractLoading) return tesseractLoading;
+  tesseractLoading = new Promise((resolve,reject)=>{
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    script.onload = ()=>resolve(window.Tesseract);
+    script.onerror = ()=>reject(new Error("Tidak dapat muatkan enjin OCR. Semak internet."));
+    document.head.appendChild(script);
+  });
+  return tesseractLoading;
+}
+function clearOcrOverlay(){ const box=$("#ocrOverlay"); if(box) box.innerHTML=""; }
+function drawOcrBoxes(words){
+  clearOcrOverlay();
+  if(!reader || !words?.length) return;
+  const img = $("#readerPages").querySelector(`img[data-page="${reader.index}"]`);
+  if(!img || !img.naturalWidth) return;
+  const rect = img.getBoundingClientRect();
+  const scaleX = rect.width / img.naturalWidth;
+  const scaleY = rect.height / img.naturalHeight;
+  $("#ocrOverlay").innerHTML = words.slice(0,80).map(word=>{
+    const b = word.bbox || {};
+    const left = rect.left + (b.x0 || 0) * scaleX;
+    const top = rect.top + (b.y0 || 0) * scaleY;
+    const width = Math.max(8,((b.x1 || 0)-(b.x0 || 0))*scaleX);
+    const height = Math.max(8,((b.y1 || 0)-(b.y0 || 0))*scaleY);
+    return `<div class="ocr-box" style="left:${left}px;top:${top}px;width:${width}px;height:${height}px"></div>`;
+  }).join("");
+}
+async function translateText(text,target){
+  const endpoint = String(settings.translateEndpoint || "").trim().replace(/\/+$/,"");
+  if(!endpoint) return "";
+  const url = endpoint.endsWith("/translate") ? endpoint : `${endpoint}/translate`;
+  const response = await fetch(url,{
+    method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({q:text,source:"auto",target,format:"text"})
+  });
+  if(!response.ok) throw new Error(`Endpoint terjemahan HTTP ${response.status}`);
+  const data = await response.json();
+  return data.translatedText || data.translation || "";
+}
+async function runTranslateCurrentPage(){
+  const status = $("#translatePanelStatus");
+  const result = $("#translateResult");
+  if(!reader){ status.className="status error"; status.textContent="Buka halaman komik dahulu."; return; }
+  const target = $("#translatePanelTarget").value;
+  settings.translateTarget = target; saveSettings();
+  status.className="status"; status.textContent="Memuatkan enjin OCR…"; result.textContent=""; clearOcrOverlay();
+  let objectUrl = "";
+  try{
+    const Tesseract = await loadTesseract();
+    const src = reader.pages[reader.index];
+    let imageInput = src;
+    try{
+      const blob = await fetchExternalBlob(src);
+      objectUrl = URL.createObjectURL(blob); imageInput = objectUrl;
+    }catch{ imageInput = src; }
+    status.textContent = `OCR halaman ${reader.index+1}…`;
+    const ocr = await Tesseract.recognize(imageInput, settings.ocrLang || "eng", {
+      logger:message=>{ if(message.status) status.textContent = `${message.status}${message.progress ? " " + Math.round(message.progress*100) + "%" : ""}`; }
+    });
+    const text = (ocr.data?.text || "").trim();
+    drawOcrBoxes(ocr.data?.words || []);
+    if(!text){
+      status.className="status error";
+      status.textContent="OCR tidak jumpa teks yang jelas pada halaman ini. Cuba tukar bahasa OCR dalam Tetapan.";
+      return;
+    }
+    if(!settings.translateEndpoint){
+      status.className="status ok";
+      status.textContent="OCR siap. Endpoint terjemahan belum diisi dalam Tetapan, jadi teks asal ditunjuk.";
+      result.textContent = text;
+      return;
+    }
+    status.textContent="Menterjemah teks OCR…";
+    const translated = await translateText(text,target);
+    status.className="status ok"; status.textContent="Terjemahan siap.";
+    result.textContent = translated ? `${translated}\n\nTeks asal:\n${text}` : text;
+  }catch(error){
+    console.error(error);
+    status.className="status error";
+    status.textContent=`Terjemahan gagal: ${error.message || error}`;
+  }finally{
+    if(objectUrl) setTimeout(()=>URL.revokeObjectURL(objectUrl),2000);
+  }
+}
+function syncAllInOneSettings(){
+  const setValue=(id,value)=>{ const el=$(id); if(el && document.activeElement !== el) el.value=value ?? ""; };
+  setValue("#opdsNameInput",settings.opdsName || "");
+  setValue("#opdsUrlInput",settings.opdsUrl || "");
+  setValue("#sourceRepoInput",settings.sourceRepoUrl || "");
+  setValue("#translateEndpointInput",settings.translateEndpoint || "");
+  setValue("#translateTargetSelect",settings.translateTarget || "ms");
+  setValue("#translatePanelTarget",settings.translateTarget || "ms");
+  setValue("#ocrLangSelect",settings.ocrLang || "eng");
+}
+function initAllInOne(){
+  renderQueue(); renderSourceStore(); syncAllInOneSettings();
+  $("#queueProcessBtn").addEventListener("click",processQueue);
+  $("#queueClearDoneBtn").addEventListener("click",()=>{
+    queueJobs = queueJobs.filter(j=>j.status!=="done"); saveQueue(); renderQueue();
+  });
+  $("#batchSaveBtn").addEventListener("click",()=>batchQueueChapters("save"));
+  $("#batchExportBtn").addEventListener("click",()=>batchQueueChapters("export"));
+  $("#opdsSaveBtn").addEventListener("click",()=>{
+    settings.opdsName = $("#opdsNameInput").value.trim() || "Server OPDS";
+    settings.opdsUrl = $("#opdsUrlInput").value.trim();
+    saveSettings();
+    $("#opdsStatus").className="status ok"; $("#opdsStatus").textContent="Server OPDS disimpan.";
+  });
+  $("#opdsOpenBtn").addEventListener("click",()=>{
+    settings.opdsName = $("#opdsNameInput").value.trim() || "Server OPDS";
+    settings.opdsUrl = $("#opdsUrlInput").value.trim(); saveSettings();
+    openOpdsCatalog(settings.opdsUrl);
+  });
+  $("#opdsDeleteBtn").addEventListener("click",()=>{
+    settings.opdsName=""; settings.opdsUrl=""; saveSettings(); syncAllInOneSettings();
+    opdsState={url:"",entries:[]}; renderOpds();
+    $("#opdsStatus").className="status"; $("#opdsStatus").textContent="Server OPDS dipadam.";
+  });
+  $("#sourceRepoAddBtn").addEventListener("click",()=>addSourceRepo($("#sourceRepoInput").value));
+  $("#sourceRepoRefreshBtn").addEventListener("click",async()=>{
+    const repos = sourceStore.repos.length ? sourceStore.repos : [$("#sourceRepoInput").value.trim()].filter(Boolean);
+    if(!repos.length){ $("#sourceStatus").className="status error"; $("#sourceStatus").textContent="Tiada repo untuk disegarkan."; return; }
+    for(const repo of repos) await addSourceRepo(repo,true);
+  });
+  $("#sourceRepoClearBtn").addEventListener("click",()=>{
+    sourceStore={repos:[],sources:[]}; settings.enabledSources=[]; settings.activeSource="mangadex"; settings.sourceRepoUrl="";
+    saveSettings(); saveSourceStore(); syncAllInOneSettings(); renderSourceStore();
+    $("#sourceStatus").className="status"; $("#sourceStatus").textContent="Semua repo sumber dibuang. MangaDex kekal.";
+    if(exploreStarted) loadExplore(true);
+  });
+  $("#translateSaveBtn").addEventListener("click",()=>{
+    settings.translateEndpoint=$("#translateEndpointInput").value.trim();
+    settings.translateTarget=$("#translateTargetSelect").value;
+    settings.ocrLang=$("#ocrLangSelect").value;
+    saveSettings(); syncAllInOneSettings();
+    $("#translateStatus").className="status ok"; $("#translateStatus").textContent="Tetapan terjemahan disimpan.";
+  });
+  $("#translateDeleteBtn").addEventListener("click",()=>{
+    settings.translateEndpoint=""; saveSettings(); syncAllInOneSettings();
+    $("#translateStatus").className="status"; $("#translateStatus").textContent="Endpoint terjemahan dipadam. OCR masih boleh guna.";
+  });
+  $("#readerTranslateBtn").addEventListener("click",()=>{
+    syncAllInOneSettings();
+    $("#translatePanel").classList.toggle("hidden");
+  });
+  $("#translateCloseBtn").addEventListener("click",()=>{
+    $("#translatePanel").classList.add("hidden"); clearOcrOverlay();
+  });
+  $("#translateRunBtn").addEventListener("click",runTranslateCurrentPage);
+  new MutationObserver(()=>clearOcrOverlay()).observe($("#readerPageLabel"),{childList:true,characterData:true,subtree:true});
+  if(queueJobs.some(j=>j.status==="waiting")) setTimeout(processQueue,800);
+}
+function batchQueueChapters(mode){
+  if(detailState.source === "adapter"){
+    const chapters = adapterState.chapters;
+    if(!chapters.length){ toast("Tiada bab dimuat untuk ditambah ke giliran."); return; }
+    if(chapters.length > 20 && !confirm(`${chapters.length} bab akan ditambah ke Giliran. Teruskan?`)) return;
+    chapters.forEach(chapter=>queueAdapterChapter(chapter,mode));
+    showView("queue"); return;
+  }
+  const chapters = detailState.chapters.filter(ch=>!ch.attributes?.externalUrl);
+  if(!chapters.length){ toast("Tiada bab dimuat untuk ditambah ke giliran."); return; }
+  if(chapters.length > 20 && !confirm(`${chapters.length} bab akan ditambah ke Giliran. Teruskan?`)) return;
+  chapters.forEach(chapter=>queueMangaDexChapter(chapter,mode));
+  showView("queue");
+}
 
 function validateProxy(value){
   const clean = value.trim().replace(/\/+$/,"");
@@ -1384,6 +2230,7 @@ if("serviceWorker" in navigator && (location.protocol === "https:" || location.h
   window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
 
+initAllInOne();
 exploreState.type = settings.exploreType || "manhwa";
 applySettings(true);
 loadLibrary().then(updateStorageInfo);

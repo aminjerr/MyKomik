@@ -1,0 +1,33 @@
+{
+  "name": "MyKomik Source Repo Contoh",
+  "sources": [
+    {
+      "id": "contoh-api",
+      "name": "Contoh API",
+      "lang": "en",
+      "version": "1.0.0",
+      "baseUrl": "https://api.example.com",
+      "endpoints": {
+        "popular": "/manga/popular?page={page}",
+        "latest": "/manga/latest?page={page}",
+        "search": "/manga/search?q={query}&page={page}",
+        "details": "/manga/{id}",
+        "chapters": "/manga/{id}/chapters",
+        "pages": "/manga/{id}/chapters/{chapterId}/pages"
+      },
+      "map": {
+        "items": "data",
+        "id": "id",
+        "title": "title",
+        "cover": "coverUrl",
+        "description": "description",
+        "chapterItems": "data",
+        "chapterId": "id",
+        "chapterNumber": "number",
+        "chapterTitle": "title",
+        "pageItems": "data",
+        "pageUrl": "url"
+      }
+    }
+  ]
+}

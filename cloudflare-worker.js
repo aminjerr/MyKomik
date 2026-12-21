@@ -1,4 +1,4 @@
-// MyKomik - MangaDex Proxy Worker v1.1.1
+// MyKomik Proxy Worker v1.4.0
 // Cara pasang:
 // 1. Cloudflare Dashboard > Workers & Pages > Create Worker
 // 2. Padam kod contoh, paste seluruh fail ini, tekan Deploy
@@ -10,7 +10,7 @@
 // Ini elak orang lain guna Worker kau sebagai proxy percuma.
 
 const UPSTREAM = "https://api.mangadex.org";
-const ALLOWED_ORIGIN = "*";
+const ALLOWED_ORIGIN = "*"; // Tukar kepada origin GitHub Pages kau sebelum guna /fetch untuk OPDS dan Source Store.
 const USER_AGENT = "MyKomik/1.0 (personal comic reader)";
 
 const ALLOWED_PATHS = [
@@ -68,6 +68,43 @@ async function getAtHome(chapterId, forceFresh = false) {
   return data;
 }
 
+
+function isPrivateHost(hostname) {
+  const host = hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".local") || host === "metadata.google.internal") return true;
+  if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return true;
+  const m = host.match(/^172\.(\d+)\./);
+  if (m && Number(m[1]) >= 16 && Number(m[1]) <= 31) return true;
+  if (host === "::1" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80")) return true;
+  return false;
+}
+
+async function handleGenericFetch(request, url) {
+  const targetText = url.searchParams.get("url") || "";
+  let target;
+  try { target = new URL(targetText); } catch { return jsonResponse(request,{ok:false,error:"URL sasaran tidak sah"},400); }
+  if (!["http:","https:"].includes(target.protocol) || isPrivateHost(target.hostname)) {
+    return jsonResponse(request,{ok:false,error:"URL sasaran tidak dibenarkan"},403);
+  }
+  try {
+    const upstream = await fetch(target.toString(), {
+      method:"GET",
+      headers:{
+        Accept: request.headers.get("Accept") || "*/*",
+        "User-Agent": USER_AGENT
+      },
+      redirect:"follow"
+    });
+    const headers = new Headers();
+    headers.set("Content-Type", upstream.headers.get("Content-Type") || "application/octet-stream");
+    headers.set("Cache-Control","no-store");
+    for (const [key,value] of Object.entries(corsHeaders(request))) headers.set(key,value);
+    return new Response(upstream.body,{status:upstream.status,headers});
+  } catch (error) {
+    return jsonResponse(request,{ok:false,error:"Tidak dapat ambil URL sasaran",detail:String(error)},502);
+  }
+}
+
 async function fetchChapterPage(chapterId, quality, index, forceFresh = false) {
   const data = await getAtHome(chapterId, forceFresh);
   const files = quality === "data-saver" ? data.chapter?.dataSaver : data.chapter?.data;
@@ -95,7 +132,7 @@ export default {
       return jsonResponse(request, {
         ok: true,
         service: "MyKomik MangaDex Proxy",
-        version: "1.1.1",
+        version: "1.4.0", features: ["mangadex","page","fetch"],
         upstream: UPSTREAM,
       });
     }
@@ -103,6 +140,8 @@ export default {
     if (request.method !== "GET") {
       return jsonResponse(request, { ok: false, error: "Method not allowed" }, 405);
     }
+
+    if (url.pathname === "/fetch") return handleGenericFetch(request, url);
 
     const pageMatch = url.pathname.match(
       /^\/page\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(data|data-saver)\/(\d{1,4})$/i
