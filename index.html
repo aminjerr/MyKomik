@@ -129,7 +129,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
 .drop-active{outline:3px dashed var(--cyan);outline-offset:-10px}
 .hidden{display:none!important}
 
-/* MyKomik v1.4.0 Liquid Glass */
+/* MyKomik v1.4.1.1 Liquid Glass */
 .logo{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .logo i{background:#eaf2ff}.logo i:nth-child(2){background:var(--blue);transform:none}.logo i:nth-child(3){background:#eaf2ff}
 .brand span{color:inherit}
@@ -153,7 +153,7 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce){body.liquid{--surface:#0d1a2e;--surface2:#14263f;--glass:#0a1626}body.liquid .topbar,body.liquid .bottom-nav,body.liquid .empty,body.liquid .panel{backdrop-filter:none;-webkit-backdrop-filter:none}}
 
-/* MyKomik v1.4.0 OPDS, queue, source store, OCR */
+/* MyKomik v1.4.1.1 OPDS, queue, source store, OCR */
 .bottom-nav{grid-template-columns:repeat(4,1fr);width:min(620px,calc(100% - 24px))}
 .batch-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .batch-row .btn{min-height:52px;text-align:center}
@@ -431,7 +431,7 @@ body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) sa
         <h2>Cara Pasang</h2>
         <p class="hint"><b>Android Chrome:</b> buka menu ⋮, pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.</p>
         <p class="hint"><b>iPhone Safari:</b> ketik butang Kongsi, pilih “Tambah ke Skrin Utama”.</p>
-        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.4.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
+        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.4.1.1 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
       </div>
     </div>
   </section>
@@ -1450,7 +1450,7 @@ $("#gapRange").addEventListener("input",e=>{ settings.gap=Number(e.target.value)
 $("#brightnessRange").addEventListener("input",e=>{ settings.brightness=Number(e.target.value); saveSettings(); applySettings(false); });
 $("#dataSaverToggle").addEventListener("click",()=>{ settings.dataSaver=!settings.dataSaver; saveSettings(); applySettings(false); });
 
-/* ---------- MyKomik v1.4.0: OPDS, queue, Source Store, OCR ---------- */
+/* ---------- MyKomik v1.4.1.1: OPDS, queue, Source Store, OCR ---------- */
 let queueJobs = loadJsonLocal("mykomik-queue-v1", []);
 let queueRunning = false;
 let sourceStore = loadJsonLocal("mykomik-sources-v1", {repos:[],sources:[]});
@@ -1638,7 +1638,7 @@ async function runQueueJob(job){
   if(job.type === "adapter-save" || job.type === "adapter-export"){
     const source = sourceStore.sources.find(s=>s.id===job.sourceId);
     if(!source) throw new Error("Sumber adapter tidak dijumpai. Segarkan Source Store dahulu.");
-    const pages = await fetchAdapterPages(source, job.mangaId, job.chapterId);
+    const pages = await fetchAdapterPages(source, job.mangaId, job.chapterId, job.pageUrls || []);
     const blobs = [];
     for(let i=0;i<pages.length;i++){
       job.progress = Math.round((i/pages.length)*100);
@@ -1742,7 +1742,7 @@ async function openOpdsCatalog(url){
   }catch(error){
     console.error(error);
     status.className="status error";
-    status.textContent = `OPDS gagal dibuka: ${error.message || error}. Jika CORS disekat, deploy cloudflare-worker.js v1.4.0 dan pastikan URL proksi dalam Sumber Online betul.`;
+    status.textContent = `OPDS gagal dibuka: ${error.message || error}. Jika CORS disekat, deploy cloudflare-worker.js v1.4.1.1 dan pastikan URL proksi dalam Sumber Online betul.`;
   }
 }
 /* Source Store */
@@ -1759,7 +1759,7 @@ function adapterMap(source){ return source.map || {}; }
 function validateAdapter(raw, repoUrl){
   if(!raw || typeof raw !== "object") return null;
   const endpoints = raw.endpoints || {};
-  if(!raw.id || !raw.name || !raw.baseUrl || !(endpoints.search || endpoints.popular) || !endpoints.chapters || !endpoints.pages) return null;
+  if(!raw.id || !raw.name || !raw.baseUrl || !(endpoints.search || endpoints.popular) || !(endpoints.chapters || endpoints.details)) return null;
   return {
     id:String(raw.id), name:String(raw.name), lang:String(raw.lang || ""), version:String(raw.version || ""),
     baseUrl:String(raw.baseUrl).replace(/\/+$/,""), endpoints, map:raw.map || {}, repoUrl
@@ -1816,7 +1816,7 @@ async function addSourceRepo(url, refresh=false){
     const data = await fetchExternalJson(repoUrl);
     const rawSources = Array.isArray(data) ? data : data.sources || data.adapters || [];
     const adapters = rawSources.map(raw=>validateAdapter(raw,repoUrl)).filter(Boolean);
-    if(!adapters.length) throw new Error("Repo tidak ada adapter sah. Adapter perlukan id, name, baseUrl, endpoints search atau popular, chapters dan pages.");
+    if(!adapters.length) throw new Error("Repo tidak ada adapter sah. Adapter perlukan id, name, baseUrl, endpoints search atau popular, dan chapters atau details. Endpoint pages tidak wajib jika pages ada dalam chapter.");
     if(!sourceStore.repos.includes(repoUrl)) sourceStore.repos.push(repoUrl);
     const byId = new Map(sourceStore.sources.map(s=>[s.id,s]));
     adapters.forEach(adapter=>byId.set(adapter.id,adapter));
@@ -1884,12 +1884,21 @@ async function loadAdapterExplore(reset=true){
     status.textContent = `${source.name} tidak dapat dimuatkan: ${error.message || error}. Semak adapter repo dan proksi Worker.`;
   }finally{ exploreState.loading=false; }
 }
+function normalizePageUrls(source, items){
+  const map = adapterMap(source);
+  return firstArray(items).map(item=>{
+    if(typeof item === "string") return resolveUrl(item,source.baseUrl + "/");
+    const value = getPath(item,map.pageUrl || "url") ?? item.url ?? item.src ?? item.image ?? item.page;
+    return value ? resolveUrl(value,source.baseUrl + "/") : "";
+  }).filter(Boolean);
+}
 function normalizeAdapterChapter(source,item){
   const map = adapterMap(source);
   const id = getPath(item,map.chapterId || "id") ?? item.id ?? item.slug ?? item.url;
   const number = getPath(item,map.chapterNumber || "number") ?? item.number ?? item.chapter ?? "";
   const title = getPath(item,map.chapterTitle || "title") ?? item.title ?? item.name ?? "";
-  return {id:String(id),number:String(number ?? ""),title:String(title || ""),raw:item};
+  const embeddedPages = getPath(item,map.chapterPages || "pages") ?? item.pages ?? item.images ?? item.pageUrls ?? [];
+  return {id:String(id),number:String(number ?? ""),title:String(title || ""),pages:normalizePageUrls(source,embeddedPages),raw:item};
 }
 async function openAdapterDetail(id){
   const source = enabledAdapters().find(s=>s.id===settings.activeSource);
@@ -1912,8 +1921,16 @@ async function openAdapterDetail(id){
       <p class="desc">${esc(item.description || "Tiada sinopsis untuk tajuk ini.")}</p></div>
     </div>`;
     $("#chapterStatus").textContent = "Memuatkan senarai bab…";
-    const chapterData = await adapterFetch(source,source.endpoints.chapters,{id});
-    adapterState.chapters = adapterItems(source,chapterData,"chapters").map(ch=>normalizeAdapterChapter(source,ch)).filter(ch=>ch.id && ch.id !== "undefined");
+    let chapterItems = [];
+    if(source.endpoints.chapters){
+      const chapterData = await adapterFetch(source,source.endpoints.chapters,{id});
+      chapterItems = adapterItems(source,chapterData,"chapters");
+    }
+    if(!chapterItems.length){
+      const embedded = getPath(item.raw,adapterMap(source).chapterItems || "chapters") ?? item.raw?.chapters ?? [];
+      chapterItems = firstArray(embedded);
+    }
+    adapterState.chapters = chapterItems.map(ch=>normalizeAdapterChapter(source,ch)).filter(ch=>ch.id && ch.id !== "undefined");
     renderAdapterChapters();
     $("#chapterStatus").textContent = adapterState.chapters.length ? `${adapterState.chapters.length} bab dari ${source.name}.` : "Tiada bab dijumpai untuk tajuk ini.";
   }catch(error){
@@ -1931,7 +1948,7 @@ function queueAdapterChapter(chapter,mode){
     type:mode === "export" ? "adapter-export" : "adapter-save",
     title:`${item.title} ${label}`,
     subtitle:mode === "export" ? `Export CBZ dari ${source.name}` : `Simpan luar talian dari ${source.name}`,
-    sourceId:source.id,mangaId:item.id,chapterId:chapter.id
+    sourceId:source.id,mangaId:item.id,chapterId:chapter.id,pageUrls:chapter.pages || []
   }]);
 }
 function renderAdapterChapters(){
@@ -1957,15 +1974,11 @@ function renderAdapterChapters(){
     if(chapter) queueAdapterChapter(chapter,"export");
   }));
 }
-async function fetchAdapterPages(source,mangaId,chapterId){
+async function fetchAdapterPages(source,mangaId,chapterId,embeddedPages=[]){
+  if(embeddedPages && embeddedPages.length) return embeddedPages;
+  if(!source.endpoints.pages) throw new Error("Chapter ini tiada pages dan adapter tiada endpoint pages.");
   const data = await adapterFetch(source,source.endpoints.pages,{id:mangaId,chapterId});
-  const map = adapterMap(source);
-  const items = adapterItems(source,data,"pages");
-  const pages = items.map(item=>{
-    if(typeof item === "string") return resolveUrl(item,source.baseUrl + "/");
-    const value = getPath(item,map.pageUrl || "url") ?? item.url ?? item.src ?? item.image ?? item.page;
-    return value ? resolveUrl(value,source.baseUrl + "/") : "";
-  }).filter(Boolean);
+  const pages = normalizePageUrls(source,adapterItems(source,data,"pages"));
   if(!pages.length) throw new Error("Adapter tidak memberi senarai halaman.");
   return pages;
 }
@@ -1974,7 +1987,7 @@ async function readAdapterChapter(chapter){
   if(!source || !item) return;
   toast("Memuatkan halaman bab…");
   try{
-    const pages = await fetchAdapterPages(source,item.id,chapter.id);
+    const pages = await fetchAdapterPages(source,item.id,chapter.id,chapter.pages || []);
     const ordered = [...adapterState.chapters].reverse();
     const pos = ordered.findIndex(c=>c.id===chapter.id);
     const prev = pos > 0 ? ordered[pos-1] : null;

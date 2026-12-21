@@ -1,4 +1,4 @@
-const CACHE = "mykomik-v1.4.0";
+const CACHE = "mykomik-v1.4.1.1";
 const APP_SHELL = [
   "./",
   "./index.html",

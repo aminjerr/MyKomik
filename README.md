@@ -1,4 +1,4 @@
-# MyKomik v1.4.0 All In One
+# MyKomik v1.4.1.1 All In One
 
 Pakej standalone untuk GitHub Pages. Versi ini buat semua ikut turutan B, A, C.
 
@@ -59,7 +59,7 @@ Format ringkas adapter:
 
 ## Worker
 
-cloudflare-worker.js dinaikkan ke v1.4.0. Ia tambah endpoint /fetch?url= untuk OPDS, Source Store dan halaman adapter yang disekat CORS.
+cloudflare-worker.js dinaikkan ke v1.4.1.1. Ia tambah endpoint /fetch?url= untuk OPDS, Source Store dan halaman adapter yang disekat CORS.
 
 Penting: sebelum guna /fetch, tukar ALLOWED_ORIGIN dalam Worker kepada origin GitHub Pages kau, contoh https://username.github.io. Jika dibiar *, orang lain boleh guna Worker kau sebagai proxy.
 
@@ -67,8 +67,35 @@ Penting: sebelum guna /fetch, tukar ALLOWED_ORIGIN dalam Worker kepada origin Gi
 
 1. Extract zip.
 2. Upload semua fail ke root repo GitHub Pages termasuk .nojekyll.
-3. Deploy cloudflare-worker.js v1.4.0 ke Cloudflare Worker sedia ada.
-4. Buka MyKomik dan refresh sekali supaya service worker v1.4.0 ambil alih cache.
+3. Deploy cloudflare-worker.js v1.4.1.1 ke Cloudflare Worker sedia ada.
+4. Buka MyKomik dan refresh sekali supaya service worker v1.4.1.1 ambil alih cache.
 5. Tetapan > Sumber Online pastikan URL proksi betul, kemudian Uji Sambungan.
 
 Nota jujur: OPDS dan adapter bergantung pada server sasaran. Jika server perlukan login khas, header auth atau Cloudflare challenge, MyKomik mungkin tidak dapat buka katalog itu. OCR prototype bergantung pada kualiti teks dan bahasa yang dipilih.
+
+
+## v1.4.1 pages dalam chapter
+
+Adapter sekarang sokong chapter yang terus ada senarai pages, contohnya:
+
+```json
+{
+  "id": "anilist-105398",
+  "title": "Solo Leveling",
+  "cover": "",
+  "description": "",
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "number": 1,
+      "title": "I'm Used to It",
+      "pages": [
+        "https://example.com/page-001.jpg",
+        "https://example.com/page-002.jpg"
+      ]
+    }
+  ]
+}
+```
+
+Jika pages ada dalam chapter, endpoint pages tidak wajib. Jika chapters ada dalam response details, endpoint chapters juga tidak wajib. Adapter masih perlukan endpoint search atau popular, dan salah satu endpoint chapters atau details.
