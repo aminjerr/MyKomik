@@ -1,4 +1,4 @@
-const CACHE = "mykomik-v1.1.1";
+const CACHE = "mykomik-v1.3.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,10 +9,15 @@ const APP_SHELL = [
   "./apple-touch-icon.png"
 ];
 
+const PDFJS_FILES = [
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"
+];
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => Promise.allSettled([...APP_SHELL, ...PDFJS_FILES].map(url => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -30,7 +35,18 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (url.hostname === "cdnjs.cloudflare.com" && url.pathname.includes("/pdf.js/")) {
+      event.respondWith(
+        caches.match(request).then(cached => cached || fetch(request).then(response => {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+          return response;
+        }))
+      );
+    }
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyKomik</title>
-<meta name="description" content="Pembaca komik, manhwa dan webtoon. Import CBZ untuk baca luar talian, atau teroka MangaDex dalam talian.">
+<meta name="description" content="Pembaca komik, manhwa dan webtoon. Import CBZ atau PDF untuk baca luar talian, atau teroka MangaDex dalam talian.">
 <meta name="theme-color" content="#050b1a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -128,6 +128,30 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .drop-active{outline:3px dashed var(--cyan);outline-offset:-10px}
 .hidden{display:none!important}
+
+/* MyKomik v1.3.0 Liquid Glass */
+.logo{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.logo i{background:#eaf2ff}.logo i:nth-child(2){background:var(--blue);transform:none}.logo i:nth-child(3){background:#eaf2ff}
+.brand span{color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.search-ico{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.bottom-nav .ico{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.empty-logo{width:76px;height:76px;margin:0 auto 18px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.empty-logo i{display:block;width:10px;height:42px;border-radius:5px;background:#eaf2ff}.empty-logo i:nth-child(2){background:var(--blue)}
+.theme-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.theme-seg button{min-width:0;min-height:48px;padding:0 6px;text-align:center;white-space:normal;line-height:1.15}
+body.liquid{--bg:#050d18;--bg2:#081426;--surface:rgba(255,255,255,.07);--surface2:rgba(255,255,255,.12);--line:rgba(255,255,255,.17);--ink:#f7faff;--muted:#b9c7dd;--blue:#2f7bff;--cyan:#8fc9ff;--glass:rgba(9,20,38,.58);--shadow:0 24px 60px rgba(0,0,0,.38);background:radial-gradient(760px 420px at 88% -8%,rgba(45,212,191,.13),transparent 62%),radial-gradient(820px 520px at -12% 4%,rgba(47,123,255,.20),transparent 58%),var(--bg)}
+body.liquid .topbar,body.liquid .bottom-nav,body.liquid .empty,body.liquid .panel{backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),var(--shadow)}
+body.liquid .card,body.liquid .search,body.liquid select,body.liquid .chip,body.liquid .segmented,body.liquid .mode-btn,body.liquid .toggle{background:var(--surface);border-color:var(--line)}
+body.liquid .btn:not(.primary):not(.danger){background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+body.liquid .btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px rgba(47,123,255,.30)}
+body.liquid .chip.active,body.liquid .segmented button.active,body.liquid .mode-btn.active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:#fff}
+body.liquid .bottom-nav button.active{background:rgba(255,255,255,.17);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+body.liquid .progress i{background:var(--blue)}
+body.liquid .reader-top,body.liquid .reader-bottom{backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+@media(max-width:560px){main{padding-left:16px;padding-right:16px}.page-head{align-items:flex-start}.empty{padding:28px 18px}.theme-seg button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce){body.liquid{--surface:#0d1a2e;--surface2:#14263f;--glass:#0a1626}body.liquid .topbar,body.liquid .bottom-nav,body.liquid .empty,body.liquid .panel{backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -151,7 +175,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
     <div class="continue hidden" id="continueBox"></div>
 
     <div class="toolbar">
-      <label class="search">⌕ <input id="librarySearch" type="search" placeholder="Cari tajuk…" autocomplete="off"></label>
+      <label class="search"><svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg> <input id="librarySearch" type="search" placeholder="Cari tajuk…" autocomplete="off"></label>
       <select id="librarySort" aria-label="Susun pustaka">
         <option value="recentRead">Baru dibaca</option>
         <option value="recentAdded">Baru ditambah</option>
@@ -170,15 +194,16 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
     <div class="grid" id="libraryGrid"></div>
 
     <div class="empty hidden" id="libraryEmpty">
-      <div class="big">▦</div>
+      <div class="empty-logo" aria-hidden="true"><i></i><i></i><i></i></div>
       <h2>Pustaka anda kosong</h2>
-      <p>Import fail CBZ, ZIP, EPUB bergambar atau beberapa imej. Fail tidak dimuat naik ke mana mana pelayan.</p>
+      <p>Import fail CBZ, ZIP, EPUB bergambar, PDF atau beberapa imej. Fail tidak dimuat naik ke mana mana pelayan.</p>
       <button class="btn primary" id="importBtnEmpty" type="button">Import komik</button>
       <div class="formats">
         <div><b>CBZ / ZIP</b> — format utama, halaman JPG, PNG, WebP, GIF, AVIF atau BMP.</div>
         <div><b>EPUB bergambar</b> — halaman diekstrak mengikut urutan bacaan.</div>
         <div><b>Beberapa imej</b> — digabungkan menjadi satu komik.</div>
-        <div><b>CBR / RAR / PDF</b> — belum disokong, tukar kepada CBZ dahulu.</div>
+        <div><b>PDF</b> — setiap halaman ditukar jadi imej dan disimpan untuk baca luar talian.</div>
+        <div><b>CBR / RAR</b> — belum disokong, tukar kepada CBZ dahulu.</div>
       </div>
     </div>
   </section>
@@ -192,7 +217,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
     </div>
 
     <form class="toolbar" id="exploreSearchForm">
-      <label class="search">⌕ <input id="exploreSearch" type="search" placeholder="Cari tajuk di MangaDex…" autocomplete="off"></label>
+      <label class="search"><svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg> <input id="exploreSearch" type="search" placeholder="Cari tajuk di MangaDex…" autocomplete="off"></label>
       <button class="btn primary" type="submit">Cari</button>
     </form>
 
@@ -240,11 +265,12 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
     <div class="settings-grid">
       <div class="panel">
         <h2>Penampilan</h2>
-        <p class="hint">Tema gelap sesuai untuk baca manhwa waktu malam.</p>
+        <p class="hint">Liquid Glass ialah tema moden dengan permukaan kaca terapung. Cerah dan Gelap kekal tersedia.</p>
         <span class="field-label">Tema</span>
-        <div class="segmented" id="themeSeg">
-          <button data-theme="dark" type="button">Gelap</button>
+        <div class="segmented theme-seg" id="themeSeg" role="group" aria-label="Pilihan tema">
           <button data-theme="light" type="button">Cerah</button>
+          <button data-theme="dark" type="button">Gelap</button>
+          <button data-theme="liquid" type="button">Liquid Glass</button>
         </div>
 
         <span class="field-label">Mod bacaan lalai</span>
@@ -302,17 +328,17 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
         <h2>Cara Pasang</h2>
         <p class="hint"><b>Android Chrome:</b> buka menu ⋮, pilih “Pasang aplikasi” atau “Tambah ke skrin utama”.</p>
         <p class="hint"><b>iPhone Safari:</b> ketik butang Kongsi, pilih “Tambah ke Skrin Utama”.</p>
-        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.1.1 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
+        <p class="hint" style="margin-bottom:0"><b>MyKomik v1.3.0 GitHub</b><br>Komik import tidak meninggalkan peranti ini. Tiada akaun, tiada muat naik, tiada iklan, tiada donate.</p>
       </div>
     </div>
   </section>
 </main>
 
-<nav class="bottom-nav" aria-label="MyKomik">
-  <button class="active" data-view="library" type="button"><span class="ico">▦</span>Pustaka</button>
-  <button data-view="explore" type="button"><span class="ico">◎</span>Teroka</button>
-  <button data-view="settings" type="button"><span class="ico">⚙</span>Tetapan</button>
-</nav>
+<nav class="bottom-nav" aria-label="Navigasi utama">
+    <button class="active" data-view="library" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M15.5 5.2l3.4 14.6M4 20h17"></path></svg>Pustaka</button>
+    <button data-view="explore" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>Teroka</button>
+    <button data-view="settings" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"></path></svg>Tetapan</button>
+  </nav>
 
 <div class="reader" id="reader" aria-label="Pembaca komik">
   <div class="reader-top">
@@ -333,7 +359,7 @@ input[type=range]{width:100%;height:42px;accent-color:var(--cyan)}
   </div>
 </div>
 
-<input class="hidden" id="fileInput" type="file" multiple accept=".cbz,.zip,.epub,image/*">
+<input class="hidden" id="fileInput" type="file" multiple accept=".cbz,.zip,.epub,.pdf,application/pdf,image/*">
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -356,9 +382,13 @@ let deferredInstall = null;
 let toastTimer = null;
 
 function loadSettings(){
-  const base = {theme:"dark",mode:"vertical",dir:"ltr",gap:0,brightness:100,exploreLang:"en",exploreType:"manhwa",proxyUrl:DEFAULT_PROXY,dataSaver:true};
-  try{ return {...base, ...(JSON.parse(localStorage.getItem("mykomik-settings-v1") || "{}"))}; }
-  catch{ return base; }
+  const base = {theme:"liquid",uiVersion:3,mode:"vertical",dir:"ltr",gap:0,brightness:100,exploreLang:"en",exploreType:"manhwa",proxyUrl:DEFAULT_PROXY,dataSaver:true};
+  try{
+    const saved = JSON.parse(localStorage.getItem("mykomik-settings-v1") || "{}");
+    const merged = {...base, ...saved};
+    if(!saved.uiVersion){ merged.theme = "liquid"; merged.uiVersion = 3; }
+    return merged;
+  }catch{ return base; }
 }
 function saveSettings(){ localStorage.setItem("mykomik-settings-v1", JSON.stringify(settings)); }
 function esc(value){ return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -538,6 +568,79 @@ async function parseComicFile(file){
   for(const entry of pageEntries) pages.push(await entry.blob());
   return {title, pages, format:extOf(file.name).toUpperCase()};
 }
+/* ---------- PDF ---------- */
+const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+const PDFJS_WORKER_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let pdfJsPromise = null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfJsPromise){
+    pdfJsPromise = new Promise((resolve,reject)=>{
+      const script = document.createElement("script");
+      script.src = PDFJS_URL;
+      script.onload = () => {
+        if(window.pdfjsLib){
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+          resolve(window.pdfjsLib);
+        }else reject(new Error("Pustaka PDF tidak dapat dimuatkan."));
+      };
+      script.onerror = () => { pdfJsPromise = null; reject(new Error("Tidak dapat muat pustaka PDF. Import PDF pertama perlukan internet.")); };
+      document.head.appendChild(script);
+    });
+  }
+  return pdfJsPromise;
+}
+async function parsePdf(file, onProgress){
+  const pdfjsLib = await loadPdfJs();
+  const data = await file.arrayBuffer();
+  let pdf;
+  try{ pdf = await pdfjsLib.getDocument({data}).promise; }
+  catch(error){
+    if(error && error.name === "PasswordException") throw new Error("PDF ini berkunci kata laluan. MyKomik tidak boleh buka PDF berkunci.");
+    throw new Error("PDF tidak sah atau rosak.");
+  }
+  let title = cleanTitle(file.name);
+  try{
+    const meta = await pdf.getMetadata();
+    const metaTitle = meta && meta.info && String(meta.info.Title || "").trim();
+    if(metaTitle) title = metaTitle;
+  }catch{}
+  const pages = [];
+  for(let n=1;n<=pdf.numPages;n++){
+    if(onProgress) onProgress(n, pdf.numPages);
+    const page = await pdf.getPage(n);
+    const base = page.getViewport({scale:1});
+    const scale = Math.max(0.3, Math.min(1200 / base.width, 8000 / base.height, Math.sqrt(12000000 / (base.width * base.height)), 3));
+    const viewport = page.getViewport({scale});
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(viewport.width));
+    canvas.height = Math.max(1, Math.round(viewport.height));
+    const ctx = canvas.getContext("2d", {alpha:false});
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx, viewport}).promise;
+    const sliceHeight = 2200;
+    for(let y=0;y<canvas.height;y+=sliceHeight){
+      const height = Math.min(sliceHeight, canvas.height - y);
+      let blob;
+      if(y === 0 && height === canvas.height){
+        blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
+      }else{
+        const slice = document.createElement("canvas");
+        slice.width = canvas.width;
+        slice.height = height;
+        slice.getContext("2d").drawImage(canvas,0,y,canvas.width,height,0,0,canvas.width,height);
+        blob = await new Promise(resolve=>slice.toBlob(resolve,"image/jpeg",0.86));
+      }
+      if(!blob) throw new Error(`Halaman PDF ${n} tidak dapat diproses.`);
+      pages.push(blob);
+    }
+    if(page.cleanup) page.cleanup();
+  }
+  if(pdf.destroy) await pdf.destroy();
+  if(!pages.length) throw new Error("Tiada halaman dijumpai dalam PDF ini.");
+  return {title, pages, format:"PDF"};
+}
 async function makeCover(blob){
   try{
     const bitmap = await createImageBitmap(blob);
@@ -558,8 +661,9 @@ async function importFiles(fileList){
   const status = $("#importStatus");
   status.classList.remove("hidden","error","ok");
   const archives = files.filter(f=>["cbz","zip","epub"].includes(extOf(f.name)));
+  const pdfs = files.filter(f=>extOf(f.name)==="pdf" || f.type==="application/pdf");
   const images = files.filter(f=>f.type.startsWith("image/") || IMAGE_EXT.includes(extOf(f.name)));
-  const unsupported = files.length - archives.length - images.length;
+  const unsupported = files.length - archives.length - pdfs.length - images.length;
   let done = 0;
   try{
     for(const file of archives){
@@ -569,6 +673,18 @@ async function importFiles(fileList){
         id:newId(), kind:"archive", title:parsed.title, fileName:file.name, format:parsed.format,
         pageCount:parsed.pages.length, size:file.size, addedAt:Date.now(), lastReadAt:0,
         currentPage:0, finished:false, coverBlob:await makeCover(parsed.pages[0]), fileBlob:file
+      };
+      await dbPut(record); done++;
+    }
+for(const file of pdfs){
+      status.textContent = `Mengimport PDF ${file.name}…`;
+      const parsed = await parsePdf(file, (n,total)=>{
+        status.textContent = `Mengimport PDF ${file.name}: halaman ${n} / ${total}…`;
+      });
+      const record = {
+        id:newId(), kind:"pdf", title:parsed.title, fileName:file.name, format:"PDF",
+        pageCount:parsed.pages.length, size:parsed.pages.reduce((sum,b)=>sum+b.size,0), addedAt:Date.now(), lastReadAt:0,
+        currentPage:0, finished:false, coverBlob:await makeCover(parsed.pages[0]), pageBlobs:parsed.pages
       };
       await dbPut(record); done++;
     }
@@ -582,7 +698,7 @@ async function importFiles(fileList){
       };
       await dbPut(record); done++;
     }
-    status.textContent = done ? `Siap. ${done} komik ditambah ke pustaka.${unsupported ? ` ${unsupported} fail tidak disokong dilangkau.` : ""}` : "Tiada fail yang disokong dipilih. Guna CBZ, ZIP, EPUB atau imej.";
+    status.textContent = done ? `Siap. ${done} komik ditambah ke pustaka.${unsupported ? ` ${unsupported} fail tidak disokong dilangkau.` : ""}` : "Tiada fail yang disokong dipilih. Guna CBZ, ZIP, EPUB, PDF atau imej.";
     status.classList.add(done ? "ok" : "error");
     await loadLibrary();
     updateStorageInfo();
@@ -665,7 +781,7 @@ async function openLocalComic(id){
   toast("Membuka komik…");
   try{
     let pages;
-    if(record.kind === "images") pages = record.pageBlobs;
+    if(record.pageBlobs && record.pageBlobs.length) pages = record.pageBlobs;
     else pages = (await parseComicFile(record.fileBlob)).pages;
     const urls = pages.map(blob=>URL.createObjectURL(blob));
     let saveTimer = null;
@@ -1107,7 +1223,8 @@ function setActive(container, selector, value, attr){
 }
 function applySettings(updateProxyInput=true){
   document.body.classList.toggle("light", settings.theme === "light");
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", settings.theme === "light" ? "#eef3fb" : "#050b1a");
+  document.body.classList.toggle("liquid", settings.theme === "liquid");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", settings.theme === "light" ? "#eef3fb" : settings.theme === "liquid" ? "#07111f" : "#050b1a");
   setActive($("#themeSeg"),"button",settings.theme,"theme");
   setActive($("#modeList"),".mode-btn",settings.mode,"mode");
   setActive($("#dirSeg"),"button",settings.dir,"dir");
