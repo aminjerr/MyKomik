@@ -1,1 +1,35 @@
-{"background_color":"#050b1a","description":"Pembaca komik, manhwa dan webtoon. Import CBZ untuk baca luar talian, atau teroka MangaDex dalam talian.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"maskable-512.png","type":"image/png"}],"lang":"ms","name":"MyKomik","orientation":"portrait","scope":"./","short_name":"MyKomik","start_url":"./","theme_color":"#050b1a"}
+{
+  "id": "/MyKomik/",
+  "name": "MyKomik",
+  "short_name": "MyKomik",
+  "description": "Pembaca komik, manhwa dan webtoon. Import CBZ untuk baca luar talian, atau teroka MangaDex dalam talian.",
+  "lang": "ms",
+  "dir": "ltr",
+  "start_url": "/MyKomik/",
+  "scope": "/MyKomik/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050b1a",
+  "theme_color": "#050b1a",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/MyKomik/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/MyKomik/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/MyKomik/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
